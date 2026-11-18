@@ -1,0 +1,121 @@
+/* GOOD拜 未知國度 — 主題：晝光（預設，會發光的空靈時空）／夜光，與字級系統 */
+:root{--acc-ink:var(--acc);--fx-blend:screen;--halo:0 0 0 transparent}
+
+/* =========================================================
+   字級系統：大標極黑、內文極細、標籤極小而寬
+   ========================================================= */
+body{font-weight:400;letter-spacing:.01em}
+.mono{font-size:10.5px;letter-spacing:.26em}
+.realm-hero h2{font-size:clamp(64px,11.5vw,168px);font-weight:900;line-height:.92;letter-spacing:-.01em}
+.realm-hero .en{font-size:clamp(11px,1.1vw,13px);letter-spacing:.5em;margin-top:12px}
+.realm-hero .core{font-weight:300;font-size:clamp(20px,2.3vw,28px);line-height:1.65;letter-spacing:.04em}
+.chap{padding-block:110px 50px}
+.chap-h{gap:10px 34px;margin-bottom:46px}
+.chap-h .n{font-size:clamp(84px,12vw,176px);font-weight:400;line-height:.78;color:transparent;-webkit-text-stroke:1.4px var(--acc);background:none;opacity:1;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--acc) 60%,transparent))}
+.chap-h h3{font-size:clamp(34px,5vw,66px);font-weight:900;line-height:1.08;letter-spacing:.01em}
+.chap-h p{font-weight:300;font-size:clamp(15.5px,1.25vw,17.5px);line-height:1.95;letter-spacing:.03em;max-width:40em;margin-top:6px}
+.lead{font-weight:300;font-size:clamp(20px,2.2vw,27px);line-height:1.75;letter-spacing:.03em}
+.card h4{font-weight:900;font-size:clamp(21px,1.9vw,26px);letter-spacing:.02em}
+.card p{font-weight:300;font-size:14.5px;line-height:1.85}
+.ask{font-weight:500;letter-spacing:.03em}
+.atlas-head h2{font-family:var(--f-serif);font-weight:900;font-size:clamp(34px,5vw,64px);line-height:1.15}
+.sec-t{font-weight:900;font-size:clamp(30px,3.6vw,48px)}
+.chain button b{font-size:21px;font-weight:900}
+
+/* 標準字 */
+.hud .logo{display:flex;align-items:center;height:100%}
+.hud .logo img{height:42px;width:auto;filter:drop-shadow(0 0 10px rgba(255,111,191,.55))}
+.logo-h1{margin-top:-15vh;position:relative;text-shadow:none}
+.logo-h1 img{width:min(500px,74vw);height:auto;filter:drop-shadow(0 0 24px rgba(255,111,191,.55)) drop-shadow(0 0 70px rgba(255,159,216,.45));animation:neon 6s ease-in-out infinite}
+@keyframes neon{50%{filter:drop-shadow(0 0 34px rgba(255,111,191,.8)) drop-shadow(0 0 110px rgba(255,159,216,.6))}}
+@media (max-width:760px){.logo-h1{margin-top:-7vh}.hud .logo img{height:34px}}
+
+/* =========================================================
+   晝光：珍珠白的發光世界
+   ========================================================= */
+html[data-world="dawn"]{
+  color-scheme:light;
+  --void:#f6f3ff; --deep:#ebe5ff; --fg:#17194a; --dim:#575c90; --faint:rgba(23,25,74,.13);
+  --glass:rgba(255,255,255,.46);
+  --acc-ink:color-mix(in srgb,var(--acc) 40%,#23276b);
+  --fx-blend:normal;
+  --halo:0 0 26px rgba(255,255,255,.95),0 0 60px rgba(255,255,255,.7);
+}
+html[data-world="dawn"] .grain{opacity:.05;mix-blend-mode:multiply}
+html[data-world="dawn"] .hud{background:linear-gradient(180deg,rgba(250,248,255,.88),rgba(250,248,255,0))}
+html[data-world="dawn"] body::before{background:#faf8ff}
+html[data-world="dawn"] .chipbtn{background:rgba(255,255,255,.55);border-color:rgba(23,25,74,.14);box-shadow:0 6px 20px -12px rgba(80,60,160,.4)}
+html[data-world="dawn"] .chipbtn:hover{background:#fff;border-color:rgba(23,25,74,.3)}
+html[data-world="dawn"] .glass{box-shadow:0 30px 70px -40px rgba(90,70,170,.45),inset 0 1px 0 rgba(255,255,255,.95)}
+html[data-world="dawn"] .glass::before{background:linear-gradient(140deg,#fff,rgba(190,180,255,.35) 40%,rgba(255,255,255,.25) 60%,rgba(255,255,255,.95))}
+html[data-world="dawn"] .btn{box-shadow:0 14px 40px -12px color-mix(in srgb,var(--acc) 80%,transparent),inset 0 1px 0 #fff}
+html[data-world="dawn"] .btn.ghost{color:var(--fg);border-color:rgba(23,25,74,.32);background:rgba(255,255,255,.4)}
+html[data-world="dawn"] .glow{filter:drop-shadow(0 0 34px color-mix(in srgb,var(--acc) 60%,transparent)) drop-shadow(0 26px 30px rgba(90,70,170,.22))}
+html[data-world="dawn"] :is(.realm-hero h2,.chap-h h3,.atlas-head h2,.gate .sub,.sec-t){text-shadow:var(--halo)}
+html[data-world="dawn"] .chapnav{background:linear-gradient(180deg,rgba(250,248,255,.86),rgba(250,248,255,.45))}
+html[data-world="dawn"] .chapnav a{background:rgba(255,255,255,.4)}
+html[data-world="dawn"] .readout{background:rgba(18,20,64,.9);color:#e9ebff;border-color:transparent;box-shadow:inset 0 0 30px rgba(120,130,255,.25)}
+html[data-world="dawn"] .outs{background:rgba(23,25,74,.08)}
+html[data-world="dawn"] .outs div{background:rgba(255,255,255,.6)}
+html[data-world="dawn"] .meter .bar{background:var(--faint)}
+html[data-world="dawn"] .chip{color:var(--fg)}
+html[data-world="dawn"] .chip.lit{color:#14163f}
+html[data-world="dawn"] .ask{background:linear-gradient(100deg,color-mix(in srgb,var(--acc) 28%,rgba(255,255,255,.5)),rgba(255,255,255,.2))}
+html[data-world="dawn"] .tag{background:rgba(255,255,255,.5)}
+html[data-world="dawn"] .wip{background:rgba(255,226,154,.45);color:#7a5a12}
+html[data-world="dawn"] .draft{color:#8a6510;border-color:#d4a73c;background:rgba(255,236,180,.4)}
+html[data-world="dawn"] .isle .nm{text-shadow:var(--halo)}
+html[data-world="dawn"] .gate-shrine img{filter:drop-shadow(0 0 30px rgba(255,255,255,1)) drop-shadow(0 0 80px rgba(200,180,255,.7))}
+html[data-world="dawn"] .veil{background:radial-gradient(circle at 50% 50%,#fff 0%,#fff 30%,color-mix(in srgb,var(--acc) 50%,#fff) 70%)}
+/* 觀測窗：光之聖所 */
+html[data-world="dawn"] .spec-stage{background:radial-gradient(circle,#2b318a 0%,#161a55 46%,rgba(22,26,85,.0) 70%)}
+html[data-world="dawn"] .spec-stage::after{content:"";position:absolute;inset:-6%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 58%,rgba(255,255,255,.85) 66%,transparent 74%);filter:blur(6px);animation:breath 6s ease-in-out infinite}
+@keyframes breath{50%{opacity:.45;transform:scale(1.03)}}
+html[data-world="dawn"] .furnace canvas{background:radial-gradient(circle at 50% 55%,#28308a,#0d1040 78%);box-shadow:0 30px 80px -30px rgba(60,70,200,.6)}
+html[data-world="dawn"] .xray .lens{border-color:#fff}
+html[data-world="dawn"] .lvclear{background:radial-gradient(circle,rgba(255,255,255,.92),color-mix(in srgb,var(--acc) 30%,rgba(255,255,255,.55)) 55%,transparent 80%)}
+html[data-world="dawn"] .fx-toast{background:rgba(255,255,255,.8)}
+html[data-world="dawn"] .posters img{box-shadow:0 30px 60px -30px rgba(80,60,160,.55)}
+html[data-world="dawn"] .stamp.on{color:var(--fg)}
+/* 實驗儀器在晝光裡維持深色觀測窗 */
+html[data-world="dawn"] :is(.lab,.echo .chat,.echo .card,.mon,.drawer,#drawer,.qstage,.night){
+  --fg:#eef0ff; --dim:#aab0e6; --faint:rgba(238,240,255,.15); --acc-ink:var(--acc); --glass:rgba(14,16,58,.9); --halo:none;
+  color:var(--fg)}
+html[data-world="dawn"] :is(.lab,.echo .chat,.echo .card,.mon .glass,.qstage){background:radial-gradient(120% 90% at 30% 0%,#252b7c,rgba(14,16,58,.94) 60%);box-shadow:0 40px 90px -40px rgba(40,40,140,.7),inset 0 1px 0 rgba(255,255,255,.25)}
+html[data-world="dawn"] :is(.lab,.echo .chat,.echo .card,.mon,.qstage) .btn.ghost{color:#eef0ff;border-color:rgba(255,255,255,.45);background:transparent}
+
+/* =========================================================
+   擲筊＋籤詩＋輸出
+   ========================================================= */
+.jiao{display:flex;justify-content:center;gap:34px;margin:10px 0 18px;perspective:600px;min-height:120px;align-items:center}
+.jiao .cup{width:92px;height:46px;position:relative;transform-style:preserve-3d}
+.jiao .cup i{position:absolute;inset:0;border-radius:92px 92px 14px 14px/70px 70px 14px 14px;background:linear-gradient(170deg,#ff8aa8,#c8243f 60%,#7d1024);box-shadow:inset 0 6px 10px rgba(255,255,255,.35),0 14px 24px -10px rgba(0,0,0,.6)}
+.jiao .cup:nth-child(2){transform:scaleX(-1)}
+.jiao .cup.land{animation:toss 1.2s cubic-bezier(.3,.7,.3,1) both}
+.jiao .cup.up i{background:linear-gradient(170deg,#ffe2c4,#f0b47a 60%,#b36a2c);border-radius:14px 14px 92px 92px/14px 14px 70px 70px}
+@keyframes toss{0%{transform:translateY(0) rotateX(0)}35%{transform:translateY(-120px) rotateX(calc(var(--r)*.6))}70%{transform:translateY(0) rotateX(var(--r))}82%{transform:translateY(-14px) rotateX(var(--r))}100%{transform:translateY(0) rotateX(var(--r))}}
+.ticket .poem{display:flex;flex-direction:row-reverse;justify-content:center;gap:14px;margin:18px 0 6px;padding:16px 0;border-block:1px solid rgba(22,24,63,.3)}
+.ticket .poem span{writing-mode:vertical-rl;font-family:var(--f-serif);font-weight:900;font-size:clamp(20px,2vw,25px);letter-spacing:.16em;line-height:1;color:#16183f;text-shadow:0 0 14px rgba(255,255,255,.9);animation:chIn .9s both}
+.ticket .poem span:nth-child(2){animation-delay:.15s}.ticket .poem span:nth-child(3){animation-delay:.3s}.ticket .poem span:nth-child(4){animation-delay:.45s}
+.ticket .acts a{border:1px solid #16183f;border-radius:999px;padding:7px 14px;font-size:13px;text-decoration:none;background:rgba(255,255,255,.55);color:#16183f}
+.ticket .acts button[data-ex]{background:#16183f;color:#fff}
+.ticket .acts button:hover,.ticket .acts a:hover{transform:translateY(-2px)}
+.ticket .exmsg{margin:10px 0 0;font-size:12.5px;color:#3c4078;min-height:1em}
+
+/* 開場標準字與神龕不重疊 */
+.logo-h1{margin-top:-6vh}
+.logo-h1 img{width:min(340px,52vw)}
+.gate-shrine{max-height:46vh}
+/* 全像字：去掉光暈避免疊影 */
+.holo-text{text-shadow:none!important}
+html[data-world="dawn"] .holo-text{background-image:linear-gradient(100deg,#e0459a,#5a63e6 45%,#20a676 80%,#e0459a)}
+.chap-h .draft{grid-column:2;justify-self:start}
+
+/* 生圖替換槽：assets/gen/<form>.webp 取代 canvas */
+.genimg{display:block;width:100%;height:auto;object-fit:contain;animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 24px 30px rgba(90,70,170,.28))}
+.spec-stage .genimg{position:relative;z-index:1}
+.card .genimg{aspect-ratio:500/380;height:auto;object-fit:contain}
+.obj .genimg{aspect-ratio:1;width:100%;max-width:300px;margin:0 auto}
+.genimg{animation-delay:calc(var(--gd,0)*-1.3s)}
+.isle .art .genimg{width:100%;height:100%;object-fit:contain;transform:scale(1.12)}
+.spec-stage .genimg{width:86%;height:86%;object-fit:contain}

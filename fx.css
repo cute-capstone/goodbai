@@ -1,0 +1,150 @@
+/* GOOD拜 未知國度 — 關卡、互動元件、全站動態 */
+
+/* ---------- 進場與文字 ---------- */
+.rv:not(.in){opacity:0}
+.rv.in{animation:rvIn 1s cubic-bezier(.16,.84,.24,1) var(--d,0ms) backwards}
+@keyframes rvIn{from{opacity:0;transform:translateY(46px) scale(.965);filter:blur(10px)}}
+.ch{display:inline-block;white-space:pre}
+.rv:not(.in) .ch{opacity:0}
+.rv.in .ch{animation:chIn .9s cubic-bezier(.16,.84,.24,1) calc(var(--i)*38ms + 120ms) backwards}
+@keyframes chIn{from{opacity:0;transform:translateY(.55em) rotateX(70deg);filter:blur(8px)}}
+.realm-hero h2 .ch,.atlas-head h2 .ch{animation-duration:1.2s}
+.chap-h .n{background-size:300% 100%;animation:holoShift 9s linear infinite}
+@keyframes holoShift{to{background-position:300% 0}}
+
+/* 傾斜與光斑 */
+.grid3,.grid4,.chain,.split,.books,.passport,.next,.specimen,.tray,.outs,.chap-stage{perspective:1300px}
+.card,.relic,.chain button,.bk,.stamp,.next a,.obj,.spec-stage,.lvbar{transition:rotate .5s cubic-bezier(.2,.8,.2,1),background .4s,border-color .4s,box-shadow .4s;transform-style:preserve-3d}
+.tilting{transition:rotate .08s linear,background .4s,border-color .4s,box-shadow .4s}
+.glass:hover{background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--acc) 16%,transparent),transparent 62%),var(--glass)}
+.relic img{animation:bob 7s ease-in-out infinite;animation-delay:calc(var(--k,0) * -1.3s)}
+.relic:nth-child(2n) img{animation-duration:8.5s;animation-delay:-2.4s}
+.relic:nth-child(3n) img{animation-duration:6.2s;animation-delay:-4s}
+.isle .art > img,.isle .art > canvas{animation:bob 6.5s ease-in-out infinite}
+.isle:nth-child(2n) .art > *{animation-delay:-2s;animation-duration:7.4s}
+@keyframes bob{50%{translate:0 -10px}}
+.spec-stage canvas,.spec-stage svg{rotate:0 0 1 calc(var(--sp,0) * 14deg);transition:rotate .2s}
+.reel-stage img.on{animation:bob 8s ease-in-out infinite}
+
+/* ---------- 遊標粒子層 ---------- */
+.fx-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none;mix-blend-mode:var(--fx-blend,screen)}
+.fx-toast{position:fixed;left:50%;bottom:28px;z-index:95;transform:translate(-50%,20px);opacity:0;padding:10px 18px;border-radius:999px;transition:all .45s;color:var(--fg)}
+.fx-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 關卡任務列 ---------- */
+.lvbar{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:14px 20px;margin:-10px 0 34px;border-radius:20px}
+.lv-ring{position:relative;width:52px;height:52px;display:grid;place-items:center}
+.lv-ring svg{position:absolute;inset:0;rotate:-90deg}
+.lv-ring circle{fill:none;stroke-width:3}
+.lv-ring .bg{stroke:var(--faint)}
+.lv-ring .fg{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:125.7;stroke-dashoffset:125.7;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px var(--acc))}
+.lv-ring b{font-family:var(--f-display);font-size:13px}
+.lv-txt .mono{color:var(--acc-ink);font-size:10px}
+.lv-txt ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.lv-txt li{display:flex;align-items:center;gap:8px;color:var(--dim);transition:color .4s}
+.lv-txt li i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--dim);position:relative;transition:all .4s}
+.lv-txt li.ok{color:var(--fg)}
+.lv-txt li.ok i{background:var(--acc);border-color:var(--acc);box-shadow:0 0 10px var(--acc)}
+.lv-txt li.ok i::after{content:"";position:absolute;left:4px;top:1px;width:3px;height:7px;border:solid var(--void);border-width:0 2px 2px 0;rotate:45deg}
+.lv-txt li em{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--acc-ink)}
+.lv-state{font-size:10px;color:var(--dim);white-space:nowrap}
+.lvbar.done{box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent),0 20px 60px -30px var(--acc)}
+.lvbar.done .lv-state{color:var(--acc-ink)}
+@media (max-width:640px){.lvbar{grid-template-columns:auto 1fr}.lv-state{grid-column:1/-1}}
+
+/* ---------- 封印 ---------- */
+.chap-stage{position:relative}
+.seal{display:none}
+.chap.locked .chap-body{filter:blur(14px) saturate(.5);opacity:.4;pointer-events:none;max-height:620px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent);user-select:none}
+.chap.locked .seal{display:flex;position:absolute;inset:0;z-index:6;justify-content:center;align-items:flex-start;padding-top:40px}
+.chap.unsealing .chap-body{transition:filter .9s,opacity .9s;filter:none;opacity:1}
+.chap.unsealing .seal{animation:unseal .9s ease forwards}
+@keyframes unseal{to{opacity:0;transform:scale(1.6);filter:blur(10px)}}
+.seal-in{display:grid;justify-items:center;text-align:center;gap:8px;max-width:30em}
+.seal-in .mono{color:var(--acc-ink)}
+.seal-in b{font-size:clamp(22px,2.6vw,30px);font-weight:900}
+.seal-in span{color:var(--dim);font-size:14.5px}
+.seal-in .row{margin-top:12px;justify-content:center;align-items:center}
+.rune{width:180px;height:180px;overflow:visible;animation:spin 30s linear infinite}
+.rune circle,.rune path{fill:none;stroke:var(--acc);stroke-width:1}
+.rune .d{stroke-dasharray:3 6}
+.rune path{fill:color-mix(in srgb,var(--acc) 22%,transparent)}
+.rune text{fill:var(--acc-ink);font-family:var(--f-serif);font-size:15px}
+.linkbtn{font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:4px;padding:8px}
+.chapnav a.lk b::after{content:" ⌁";color:var(--dim)}
+.chapnav a.ok b::after{content:" ✓";color:var(--acc-ink)}
+
+/* ---------- 通關 ---------- */
+.lvclear{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 30%,transparent),transparent 60%);opacity:0;transition:opacity .5s;cursor:pointer}
+.lvclear.on{opacity:1}
+.lc-in{display:grid;justify-items:center;gap:10px;text-align:center;transform:scale(.8);transition:transform .7s cubic-bezier(.2,1.4,.3,1)}
+.lvclear.on .lc-in{transform:none}
+.lc-in .mono{color:var(--acc-ink);letter-spacing:.3em}
+.lc-in b{font-family:var(--f-display);font-size:clamp(64px,13vw,190px);line-height:.9;background:var(--holo);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:holoShift 3s linear infinite;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--acc) 70%,transparent))}
+.lc-in .serif{font-size:clamp(18px,2.2vw,24px);font-weight:500;color:var(--fg)}
+.lc-in .btn{margin-top:14px}
+
+/* ---------- 解碼卡 ---------- */
+.card.code{cursor:pointer;overflow:hidden}
+.card.code p{filter:blur(7px);opacity:.45;transition:filter .8s,opacity .8s}
+.card.code canvas{opacity:.55;transition:opacity .8s}
+.card.code.open p{filter:none;opacity:1}
+.card.code.open canvas{opacity:1}
+.decode{display:inline-flex;margin-top:12px;font-size:10px;padding:4px 10px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--acc) 60%,transparent);color:var(--acc-ink);animation:blink 2.4s ease-in-out infinite}
+.card.code.open .decode{animation:none;border-style:solid;opacity:.6}
+@keyframes blink{50%{opacity:.35}}
+.card.code::after{content:"";position:absolute;inset:-40% 0;background:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--acc) 50%,transparent) 50%,transparent 55%);transform:translateY(-60%);opacity:0;pointer-events:none}
+.card.code.open::after{animation:sweep 1s ease}
+@keyframes sweep{0%{opacity:1;transform:translateY(-60%)}100%{opacity:0;transform:translateY(60%)}}
+
+/* ---------- 時代壓力 ---------- */
+.hint{color:var(--acc-ink);margin-bottom:10px}
+.chip{cursor:pointer;transition:all .45s cubic-bezier(.2,.8,.2,1);animation:bob 5s ease-in-out infinite;animation-delay:calc(var(--k,0) * -.7s)}
+.chip:hover{border-color:var(--acc)}
+.chip.lit{background:var(--acc);color:#14163f;border-color:transparent;box-shadow:0 0 24px var(--acc),0 0 60px -10px var(--acc)}
+.pmeter{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:16px;font-size:13px}
+.pmeter .mono{color:var(--dim);font-size:10px}
+.pmeter .bar{height:6px;border-radius:6px;background:var(--faint);overflow:hidden}
+.pmeter .bar i{display:block;height:100%;width:0;background:var(--holo);border-radius:inherit;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.pmeter output{font-family:var(--f-mono);font-size:11px;color:var(--acc-ink)}
+.pmeter.full .bar{box-shadow:0 0 18px var(--acc)}
+
+/* ---------- 按住提問 ---------- */
+.ask{position:relative;transition:box-shadow .6s,background .6s}
+.ask.pulse{animation:askPulse 2s ease-in-out 3}
+@keyframes askPulse{50%{box-shadow:0 0 0 2px var(--acc),0 0 40px -6px var(--acc)}}
+.hold{display:flex;align-items:center;gap:10px;margin-top:14px;font-family:var(--f-sans);font-size:13px;color:var(--dim);user-select:none;-webkit-user-select:none;touch-action:none}
+.hold svg{width:34px;height:34px;rotate:-90deg}
+.hold circle{fill:none;stroke-width:2.5}
+.hold .bg{stroke:var(--faint)}
+.hold .fg{stroke:var(--acc);stroke-dasharray:100.5;stroke-dashoffset:calc(100.5 * (1 - var(--p,0)));stroke-linecap:round}
+.hold:not([disabled]):hover{color:var(--fg)}
+.ask.kept{background:linear-gradient(100deg,color-mix(in srgb,var(--acc) 34%,transparent),transparent)}
+.ask.kept .hold{color:var(--acc-ink)}
+
+/* ---------- 每座島的四關地圖 ---------- */
+.lv-map{margin-top:30px}
+.lv-map .lv-count{color:var(--acc-ink);margin-bottom:10px}
+.lv-map > div{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.lv-map em{width:22px;height:1px;background:var(--faint)}
+.lv-map button{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid var(--faint);font-size:13px;transition:all .3s}
+.lv-map button i{font-style:normal;font-family:var(--f-display);font-size:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--acc)}
+.lv-map button.ok{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.lv-map button.ok i{background:var(--acc);color:#14163f;box-shadow:0 0 12px var(--acc)}
+.lv-map button.lk{opacity:.55}
+.lv-map button:hover{border-color:var(--acc)}
+
+/* ---------- 檔案館 ---------- */
+.sec-t .mono{font-size:12px;margin-left:10px}
+.lvgrid{display:grid;gap:10px}
+.lvrow{display:grid;grid-template-columns:7em repeat(4,1fr);gap:8px;align-items:center}
+.lvrow > b{font-size:17px;color:var(--fg)}
+.lvrow button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;border:1px dashed var(--faint);font-size:13px;color:var(--dim);text-align:left;transition:all .3s}
+.lvrow button i{font-style:normal;font-family:var(--f-display);font-size:10px}
+.lvrow button.ok{border:1px solid var(--c);color:var(--fg);background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 0 24px -10px var(--c)}
+.lvrow button:hover{border-color:var(--c)}
+@media (max-width:700px){.lvrow{grid-template-columns:1fr 1fr}.lvrow > b{grid-column:1/-1}}
+.qbook{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.qbook li{padding:18px 20px}
+.qbook .mono{color:var(--acc-ink);font-size:10px}
+.qbook p{margin-top:8px;font-size:17px;line-height:1.6}
