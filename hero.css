@@ -1,0 +1,34 @@
+/* 四座島的開頭：島名像碑文一樣直書，旁邊是一句核心提問。插圖是畫面主角 */
+.realm-hero>div:first-child{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:clamp(22px,2.6vw,40px);
+  max-width:27em!important;align-self:center;padding:0!important;border:0!important}
+.realm-hero h2{grid-column:1;grid-row:1/-1;writing-mode:vertical-rl;text-orientation:upright;margin:0!important;
+  font-family:"Noto Serif TC",serif!important;font-weight:500!important;font-size:clamp(34px,3.2vw,46px)!important;line-height:1!important;letter-spacing:.34em!important;
+  color:#3f3e40;text-shadow:none!important;padding-left:clamp(22px,2.6vw,40px);border-left:1px solid #3f3e40}
+.realm-hero h2 .holo-text{-webkit-text-fill-color:currentColor;background:none;color:inherit}
+.realm-hero .kicker{grid-column:2;grid-row:1;align-self:start;display:flex!important;gap:1.4em;margin:0!important;
+  font-family:"Noto Sans TC",sans-serif!important;font-size:12px!important;letter-spacing:.2em!important;text-transform:none!important;color:#9b9a9c!important}
+.realm-hero .kicker::after{display:none!important}
+.realm-hero .kicker span+span{color:#3f3e40}
+.realm-hero .en{display:none!important}
+.realm-hero .core{grid-column:2;grid-row:3;margin:clamp(56px,7vw,104px) 0 0!important;padding:0!important;border:0!important;max-width:19em;
+  font-family:"Noto Sans TC",sans-serif!important;font-size:clamp(14px,1.05vw,15.5px)!important;line-height:2.05!important;letter-spacing:.08em!important;color:#4a494b}
+.realm-hero .core br{display:inline!important}
+.realm-hero .dim{grid-column:2;grid-row:4;margin:20px 0 0!important;padding:0!important;border:0!important;max-width:19em!important;
+  font-size:12px!important;line-height:1.9!important;letter-spacing:.06em!important;color:#9b9a9c!important}
+@media (max-width:860px){ .realm-hero>div:first-child{max-width:none!important} .realm-hero h2{font-size:clamp(30px,8vw,40px)!important} }
+
+/* 地下留痕：原圖推成立體浮雕（shrine3d.js） */
+.shrine3d{position:relative;width:100%;aspect-ratio:1329/720;max-height:70vh;cursor:grab;touch-action:pan-y}
+.shrine3d:active{cursor:grabbing}
+.realm-hero .art.shrine3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important}
+.shrine3d>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.shrine3d.on>img{visibility:hidden}
+
+/* 你蓋的墓取代主視覺 */
+.shrine3d .mine3d{position:absolute;inset:0;touch-action:pan-y}
+.shrine3d .mine3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.shrine3d.is-mine>canvas,.shrine3d.is-mine>img{visibility:hidden!important}
+.mine-cap{grid-column:2;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin:6px 0 0;font-size:12px;letter-spacing:.12em;color:#5c5b5d}
+.mine-cap:empty{display:none}
+.mine-cap button{appearance:none;background:none;border:0;border-bottom:1px solid #9b9a9c;padding:0 0 2px;font:inherit;color:#5c5b5d;cursor:pointer}
+.mine-cap button:hover{color:#262628;border-color:#262628}

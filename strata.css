@@ -1,0 +1,160 @@
+/* 地下留痕・章節編排：碑文直書 × 地層剖面圖
+   章名直書在左欄（像墓碑），右欄是內容；章號換成這一章挖到的深度 */
+#underground .ug-frame{border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;
+  padding:clamp(40px,5vw,72px) clamp(18px,4.4vw,72px) 34px!important;margin-top:18px}
+#underground .ug-frame>.chap{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(26px,4.4vw,72px);row-gap:0;align-items:start}
+#underground .ug-frame>.chap>*{grid-column:2;min-width:0}
+#underground .ug-frame>.chap[hidden]{display:none}
+#underground .ug-frame .chap-h{display:contents}
+#underground .chap-h .n{display:none!important;grid-column:1;grid-row:1;align-self:start;margin:4px 0 16px;
+  font-family:var(--f-unify,"Space Mono",monospace)!important;font-size:10.5px!important;line-height:1!important;letter-spacing:.06em;
+  color:#9b9a9c!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:#9b9a9c!important;opacity:1!important;white-space:nowrap}
+#underground .chap-h h3{grid-column:1;grid-row:1/span 40;align-self:start;justify-self:center;writing-mode:vertical-rl;text-orientation:upright;margin:0;
+  font-family:"Noto Serif TC",serif!important;font-weight:500!important;font-size:clamp(20px,1.7vw,25px)!important;line-height:1!important;letter-spacing:.42em!important;
+  color:#3f3e40;text-shadow:none!important}
+#underground .chap-h .ug-sub{grid-row:1;margin:0 0 10px;font-size:clamp(17px,1.4vw,20px);font-weight:500;letter-spacing:.14em;color:#3f3e40}
+#underground .chap-h p:not(.ug-sub){margin:0 0 clamp(36px,4vw,56px)!important;max-width:30em;font-size:13px!important;line-height:2!important;letter-spacing:.06em!important;color:#7d7c7e!important}
+#underground .chap-h .draft{justify-self:start;margin:-36px 0 40px}
+
+/* 讀墓的三個角度：一行一個，頁碼靠右 */
+#underground .tb-read3{display:block;border-top:1px solid #3f3e40;margin:0 0 clamp(40px,4.4vw,64px);max-width:44em}
+#underground .tb-read3>div{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;align-items:baseline;gap:0 18px;padding:12px 0;border-bottom:1px solid #e6e6e4}
+#underground .tb-read3 b{order:1;margin:0;font-family:"Noto Serif TC",serif;font-weight:500;font-size:15px;letter-spacing:.3em;color:#3f3e40}
+#underground .tb-read3 p{order:2;margin:0;font-size:13px;line-height:1.8;color:#5c5b5d}
+#underground .tb-read3 .tb-k{order:3;font-size:10.5px;letter-spacing:.04em;text-transform:none;color:#9b9a9c}
+
+/* 五種墓型：一條連續的剖面帶，不留縫，細線分隔；名稱直書在圖下 */
+#underground .tb-types{gap:0;border-top:1px solid #3f3e40;border-bottom:1px solid #e6e6e4}
+#underground .tb-type{display:grid;grid-template-columns:1fr auto;border-left:1px solid #e6e6e4;padding:10px 10px 14px}
+#underground .tb-type:first-child{border-left:0;padding-left:0}
+#underground .tb-type:last-child{padding-right:0}
+#underground .tb-type .im{grid-column:1/-1;aspect-ratio:16/11}
+#underground .tb-type .t{display:block;grid-column:2;margin-top:12px;padding:0;border:0;writing-mode:vertical-rl}
+#underground .tb-type .t .tb-k{display:none}
+#underground .tb-type .t b{font-family:"Noto Serif TC",serif;font-size:13px;letter-spacing:.24em;color:#7d7c7e;transition:color .3s}
+#underground .tb-type[aria-pressed="true"] .t b,#underground .tb-type:hover .t b{color:#3f3e40}
+#underground .tb-type::before{content:"";grid-column:1;grid-row:2;align-self:start;margin-top:14px;width:10px;height:1px;background:#3f3e40;opacity:0;transition:opacity .3s,width .3s}
+#underground .tb-type[aria-pressed="true"]::before{opacity:1;width:28px}
+#underground .tb-detail h4{font-family:"Noto Serif TC",serif;font-size:18px}
+#underground .tb-use{letter-spacing:.1em}
+
+/* 提問：像一方印，落在右下 */
+#underground .ug-frame .ask{display:flex!important;justify-content:flex-end;align-items:center;gap:14px;margin:clamp(44px,5vw,72px) 0 0!important;padding:0!important;
+  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  font-family:"Noto Serif TC",serif!important;font-weight:500!important;font-size:clamp(15px,1.25vw,18px)!important;line-height:1.7;letter-spacing:.1em;color:#3f3e40;text-align:right}
+#underground .ug-frame .ask::before{content:"問";flex:none;display:grid;place-items:center;width:26px;height:26px;border:1px solid #3f3e40;font-size:13px;letter-spacing:0;line-height:1;order:-1}
+
+/* 換章：文字連結，說清楚是往上回一層還是往下挖 */
+#underground .ug-pager{grid-column:1/-1!important;margin-top:clamp(48px,5vw,72px);padding-top:16px;border-top:1px solid #3f3e40}
+#underground .ug-pager>.mono{display:none}
+#underground .ug-pager button{padding:4px 0!important;border:0!important;border-radius:0!important;background:none!important;color:#5c5b5d!important;
+  font-size:13px!important;letter-spacing:.12em!important;border-bottom:1px solid transparent!important;transition:border-color .25s,color .25s}
+#underground .ug-pager button:hover{color:#262628!important;border-bottom-color:#262628!important}
+#underground .ug-pager button small{display:block;font-size:10.5px;letter-spacing:.06em;color:#9b9a9c;margin-bottom:2px;font-family:var(--f-unify,"Space Mono",monospace)}
+#underground .ug-pager button[data-dir="down"]{text-align:right}
+
+/* 章節列：不用按鈕外框，像剖面圖上的層位索引 */
+#underground .chapnav{gap:0!important;padding-top:14px!important;background:#fff!important}
+/* 章節列黏在上方時，整條橫向鋪滿白色（連到頂欄），兩側不露出土層 */
+#underground .chapnav::before{content:"";position:absolute;top:-240px;bottom:0;left:-100vmax;right:-100vmax;background:#fff;z-index:-1;pointer-events:none}
+#underground .chapnav a,#underground .chapnav a:nth-child(n){min-height:0!important;height:auto!important;padding:8px 14px 11px 0!important;border:0!important;border-radius:0!important;
+  border-bottom:1px solid #d6d6d4!important;box-shadow:none!important;background:transparent!important}
+#underground .chapnav a::after{display:none!important}
+#underground .chapnav a .mono{font-size:10px!important;letter-spacing:.04em!important;text-transform:none!important;color:#9b9a9c!important}
+#underground .chapnav a b{font-family:"Noto Sans TC",sans-serif!important;font-size:13px!important;font-weight:400!important;letter-spacing:.16em;color:#7d7c7e!important;-webkit-text-fill-color:#7d7c7e!important}
+#underground .chapnav a.on{border-bottom:2px solid #262628!important;background:transparent!important}
+#underground .chapnav a.on b{color:#262628!important;-webkit-text-fill-color:#262628!important;font-weight:500!important}
+#underground .chapnav a.on .mono{color:#262628!important;-webkit-text-fill-color:#262628!important}
+
+@media (max-width:760px){
+  #underground .ug-frame>.chap{column-gap:18px}
+  #underground .tb-read3>div{grid-template-columns:4.4em minmax(0,1fr)}
+  #underground .tb-read3 .tb-k{grid-column:2}
+  #underground .tb-types{grid-template-columns:repeat(3,1fr)}
+  #underground .tb-type:nth-child(4){border-left:0;padding-left:0}
+}
+
+/* 正式版墓型圖：透明背景，完整顯示不裁切 */
+.tb-type .im{background:transparent!important;display:grid!important;place-items:center}
+.tb-type .im img{width:100%;height:100%;object-fit:contain}
+.tb-m img{object-fit:contain!important;background:transparent!important}
+
+/* 墓型大圖：插圖與模型切換 */
+.tb-fig{position:relative;margin:0}
+.tb-fig .tb-pane{position:relative;aspect-ratio:4/3;width:100%}
+.tb-fig .tb-pane>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tb-fig .tb-3d{position:absolute;inset:0;cursor:grab;touch-action:none;transition:opacity .35s}
+.tb-fig .tb-3d:active{cursor:grabbing}
+.tb-fig .tb-3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tb-fig .tb-3d.loading::after{content:"模型載入中";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;letter-spacing:.2em;color:#9b9a9c}
+.tb-view{display:flex;gap:18px;margin-top:12px;border-top:1px solid #3f3e40;padding-top:10px}
+.tb-view button{appearance:none;background:none;border:0;padding:2px 0;font:inherit;font-size:13px;letter-spacing:.24em;color:#9b9a9c;cursor:pointer;border-bottom:1px solid transparent}
+.tb-view button[aria-pressed="true"]{color:#262628;border-bottom-color:#262628}
+.tb-view button:focus-visible{outline:1px solid #262628;outline-offset:4px}
+
+/* CH.03 蓋墓：模型在左、紋樣在右，選了紋樣就點模型刻上去 */
+.tb-deco{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-bottom:46px}
+.tb-deco>.tb-blk{margin-bottom:0}
+.tb-deco .tb-pats{grid-template-columns:repeat(3,1fr)}
+.tb-stage{position:sticky;top:calc(var(--hud,64px) + 104px);border-top:1px solid #3f3e40;padding-top:10px}
+.tb-stage .tb-3d{aspect-ratio:4/3;position:relative;cursor:grab;touch-action:none;background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(62,62,64,.06) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(62,62,64,.06) 39px 40px)}
+.tb-stage .tb-3d.armed{cursor:crosshair}
+.tb-stage .tb-3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tb-stage .tb-3d.loading::after{content:"模型載入中";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;letter-spacing:.2em;color:#9b9a9c}
+.tb-hint{margin:10px 0 0;font-size:12.5px;line-height:1.8;letter-spacing:.06em;color:#7d7c7e}
+.tb-hint b{color:#262628;font-weight:500;margin-right:.2em}
+.tb-pat.placed::after{content:"已刻";position:absolute;right:8px;bottom:8px;font-size:10px;letter-spacing:.2em;color:#262628}
+.tb-pat{position:relative}
+@media (max-width:900px){ .tb-deco{grid-template-columns:1fr} .tb-stage{position:relative;top:0} .tb-deco .tb-pats{grid-template-columns:repeat(3,1fr)} }
+
+/* 紋樣格：模型擺件縮圖＋浮雕／圓雕 */
+.tb-pat .ic img{width:100%;height:100%;object-fit:contain;filter:none!important;opacity:1!important}
+.tb-pat .kd{position:absolute;right:8px;top:8px;font-size:10px;letter-spacing:.16em;color:#9b9a9c}
+.tb-pat .no{left:8px;right:auto}
+.tb-pat.placed::after{content:"已放"}
+.tb-pat .ic{width:64px!important;height:64px!important;margin-bottom:8px!important}
+.tb-pat .no{left:10px!important;right:auto!important}
+
+/* 擺件工具列：鏡射／大小／旋轉／拿掉 */
+.tb-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:12px;padding:12px 0 0;border-top:1px solid #e6e6e4}
+.tb-tools[hidden]{display:none}
+.tb-tools .tt-nm{flex-basis:100%;font-weight:500;font-size:13px;letter-spacing:.14em;color:#262628}
+.tb-tools button{appearance:none;background:none;border:0;border-bottom:1px solid #9b9a9c;padding:3px 0;font:inherit;font-size:12.5px;letter-spacing:.2em;color:#5c5b5d;cursor:pointer}
+.tb-tools button[aria-pressed="true"]{color:#262628;border-bottom:2px solid #262628}
+.tb-tools button[data-t="del"]{margin-left:auto;color:#9b9a9c;border-bottom-color:transparent}
+.tb-tools button[data-t="del"]:hover{color:#262628;border-bottom-color:#262628}
+.tb-tools label{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.16em;color:#5c5b5d}
+.tb-tools input[type=range]{width:min(140px,28vw);accent-color:#262628}
+.tb-tools output{min-width:3.6em;font-family:var(--f-unify,"Space Mono",monospace);font-size:11px;color:#262628;font-variant-numeric:tabular-nums}
+.tb-tools :focus-visible{outline:1px solid #262628;outline-offset:3px}
+.tb-pat .cnt{position:absolute;right:8px;bottom:8px;font-family:var(--f-unify,"Space Mono",monospace);font-size:11px;color:#262628}
+.tb-pat.placed::after{content:none}
+
+/* 收據：你的墓的 QR code */
+.rc-qr{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:12px 0 4px}
+.rc-qr svg{width:96px;height:96px;display:block}
+.rc-qr p{margin:0;font-size:11px;line-height:1.7;letter-spacing:.08em}
+.rc-qr b{display:block;font-weight:500;font-size:12px}
+.rc-qr small{display:block;color:#7d7c7e}
+
+/* D 誰來拜你 */
+.tb-visit[hidden]{display:none}
+.tv-cam{position:relative;max-width:520px;margin:6px 0 12px;background:#f3f3f1}
+.tv-cam[hidden]{display:none}
+.tv-cam video,.tv-cam canvas{display:block;width:100%;transform:scaleX(-1)}
+.tv-cam canvas{position:absolute;inset:0;height:100%}
+.tv-st{position:absolute;left:0;right:0;bottom:0;margin:0;padding:8px 12px;background:rgba(255,255,255,.85);font-size:12.5px;letter-spacing:.1em;color:#262628}
+.tv-row{display:flex;flex-wrap:wrap;gap:10px 26px;margin:6px 0 14px}
+.tv-row button,.tv-acts button,.tv-x{appearance:none;background:none;border:0;border-bottom:1px solid #9b9a9c;padding:3px 0;font:inherit;font-size:13px;letter-spacing:.18em;color:#5c5b5d;cursor:pointer}
+.tv-row button[data-v="cam"],.tv-row button[data-v="shot"]{color:#262628;border-bottom:2px solid #262628}
+.tv-row button:disabled{opacity:.4}
+.tv-list{list-style:none;margin:0;padding:0;border-top:1px solid #3f3e40}
+.tv-list li{display:grid;grid-template-columns:48px 8em 1fr auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e6e6e4}
+.tv-list canvas{width:48px;height:48px;border-radius:50%;border:1px solid #9b9a9c}
+.tv-list b{font-weight:500;font-size:13px;letter-spacing:.12em}
+.tv-acts{display:flex;flex-wrap:wrap;gap:6px 16px}
+.tv-acts button[aria-pressed="true"]{color:#262628;border-bottom:2px solid #262628}
+.tv-x{color:#9b9a9c;border-bottom-color:transparent}
+.tv-note{margin:10px 0 0;font-size:11.5px;color:#9b9a9c;letter-spacing:.06em}
+.tv-row :focus-visible,.tv-acts :focus-visible,.tv-x:focus-visible{outline:1px solid #262628;outline-offset:3px}
+@media (max-width:640px){ .tv-list li{grid-template-columns:48px 1fr auto} .tv-acts{grid-column:1/-1} }

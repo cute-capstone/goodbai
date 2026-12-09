@@ -252,9 +252,10 @@ function pad(bus,notes,{type='sine',vol=.035,cut=1400,lfo=.07,det=7}={}){
 
 /* 九首場景音樂：名稱、每拍秒數、和聲墊、每拍要做的事 */
 const TRACKS={
-  gate:{nm:'蓮花鐘聲',beat:.5,init(b){ return pad(b,[50,57,64,66],{vol:.03,cut:1100}); },
-    step(b,i,t){ if(i%8===0) bell(b,mtof(pick([74,76,78,81,83])),t,.05,5); if(i%16===12) bell(b,mtof(62),t,.035,6); if(Math.random()<.12) tone(b,mtof(pick([86,88,90,93])),t,.8,{vol:.02,wet:.9,dly:.4}); }},
-  atlas:{nm:'星圖碎光',beat:.24,init(b){ return pad(b,[48,55,64,71],{vol:.026,cut:1600,lfo:.05}); },
+  // 首頁：播放音樂檔 Pale River Archive（循環），透過同一套音量與淡入淡出系統
+  gate:{nm:'Pale River Archive',beat:1,init(b){ const a=gateAudio(); a.src.disconnect(); a.src.connect(b); const p=a.el.play(); p&&p.catch(()=>{}); return {os:[]}; },
+    step(){}},
+  atlas:{nm:'境中碎光',beat:.24,init(b){ return pad(b,[48,55,64,71],{vol:.026,cut:1600,lfo:.05}); },
     step(b,i,t){ const sc=[72,74,76,79,81,84,86,88,91]; if(Math.random()<.42) tone(b,mtof(pick(sc)),t,1.4,{type:'sine',vol:.045,atk:.004,wet:.7,dly:.45});
       if(i%32===0) bell(b,mtof(60),t,.03,6); }},
   underground:{nm:'地底心跳',beat:.6,init(b){ return pad(b,[33,40,45],{type:'sawtooth',vol:.022,cut:320,lfo:.04,det:4}); },
@@ -284,10 +285,17 @@ const TRACKS={
     step(b,i,t){ const mel=[76,79,84,79,77,74,72,74,76,72,67,72,74,79,76,null]; const m=mel[i%16]; if(m) tone(b,mtof(m),t,1.6,{type:'sine',vol:.05,atk:.002,wet:.6,dly:.25});
       if(m&&i%4===0) tone(b,mtof(m+12),t,.8,{vol:.015,atk:.002,wet:.6}); }}
 };
+/* 首頁音樂檔：只建立一次 <audio>，接進 Web Audio，才能跟其他場景交叉淡化 */
+let GA=null;
+function gateAudio(){ if(GA) return GA;
+  const el=new Audio('assets/gate-music.mp3'); el.loop=true; el.preload='auto';
+  const src=AC.createMediaElementSource(el), g=AC.createGain(); g.gain.value=.75; src.connect(g);
+  GA={el,src:g}; return GA; }
 function playTrack(id){
   if(!AC) return; const T=TRACKS[id]||TRACKS.atlas; if(cur&&cur.id===id) return;
   const now=AC.currentTime;
-  if(cur){ const old=cur; old.bus.gain.setTargetAtTime(0,now,.7); setTimeout(()=>{ old.p&&old.p.os.forEach(o=>{try{o.stop();}catch(e){}}); old.bus.disconnect(); },4500); }
+  if(cur){ const old=cur; old.bus.gain.setTargetAtTime(0,now,.7); setTimeout(()=>{ old.p&&old.p.os.forEach(o=>{try{o.stop();}catch(e){}}); old.bus.disconnect();
+      if(old.id==='gate' && GA && (!cur||cur.id!=='gate')) GA.el.pause(); },4500); }
   const bus=AC.createGain(); bus.gain.value=0; bus.connect(master); bus.gain.setTargetAtTime(1,now+.3,1);
   cur={id,T,bus}; cur.p=T.init(bus); stepN=0; nextT=now+.4;
   const lbl=$('#soundBtn .t'); if(lbl) lbl.textContent=T.nm;
@@ -296,16 +304,21 @@ function sched(){ if(!AC||!cur||AC.state!=='running') return; while(nextT<AC.cur
 function startSound(){ initAudio(); master.gain.setTargetAtTime(.8,AC.currentTime,1.2); playTrack(curScene||'gate'); schedTimer=setInterval(sched,60); }
 function tuneSound(id){ if(AC&&AC.state==='running') playTrack(id); }
 function setSound(on){ const b=$('#soundBtn');
-  try{ if(on){ if(!AC) startSound(); else { AC.resume(); playTrack(curScene); } } else if(AC) AC.suspend(); }catch(err){ toast('這個瀏覽器無法播放聲景'); return; }
+  try{ if(on){ if(!AC) startSound(); else { AC.resume(); playTrack(curScene); if(GA&&cur&&cur.id==='gate'){ const p=GA.el.play(); p&&p.catch(()=>{}); } } }
+    else if(AC){ AC.suspend(); if(GA) GA.el.pause(); } }catch(err){ toast('這個瀏覽器無法播放聲景'); return; }
   b.setAttribute('aria-pressed',String(on)); b.firstElementChild.textContent=on?'◉':'◌'; if(!on) $('.t',b).textContent='聲景';
   try{ localStorage.setItem('goodbai-sound',on?'on':'off'); }catch(e){} }
 $('#soundBtn').onclick=e=>setSound(e.currentTarget.getAttribute('aria-pressed')!=='true');
-/* 入境時第一次點蓮花，就把音樂打開（除非訪客曾經關掉） */
-$('#lotus').addEventListener('click',()=>{ let pref=null; try{ pref=localStorage.getItem('goodbai-sound'); }catch(e){} if(!AC&&pref!=='off') setSound(true); });
+/* 瀏覽器規定要先有互動才能出聲：訪客第一次點擊／按鍵時自動開啟音樂（除非他之前關掉過） */
+(()=>{ const first=e=>{ removeEventListener('pointerdown',first,true); removeEventListener('keydown',first,true);
+    if(e.target&&e.target.closest&&e.target.closest('#soundBtn')) return;
+    let pref=null; try{ pref=localStorage.getItem('goodbai-sound'); }catch(err){}
+    if(pref!=='off' && $('#soundBtn').getAttribute('aria-pressed')!=='true') setSound(true); };
+  addEventListener('pointerdown',first,true); addEventListener('keydown',first,true); })();
 
 /* ================= 晝光／夜光 ================= */
 function setWorld(v){ document.documentElement.dataset.world=v; try{ localStorage.setItem('goodbai-world',v); }catch(e){}
-  const b=$('#worldBtn'); if(b){ b.firstElementChild.textContent=v==='dawn'?'☼':'☾'; $('.t',b).textContent=v==='dawn'?'晝光':'夜光'; } }
+  const b=$('#worldBtn'); if(b){ b.firstElementChild.textContent=v==='dawn'?'☼':'☾'; $('.t',b).textContent=v==='dawn'?'Day':'Night'; } }
 setWorld(document.documentElement.dataset.world||'dawn');
 $('#worldBtn').onclick=()=>{ const v=document.documentElement.dataset.world==='dawn'?'night':'dawn'; const veil=$('#veil'); veil.classList.add('on'); setTimeout(()=>{ setWorld(v); veil.classList.remove('on'); },RM?0:380); };
 
@@ -379,39 +392,169 @@ addEventListener('keydown',e=>{ if(e.key==='Escape') closeDrawer(); });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-chain] button'); if(!b) return;
   const bs=$$('button',b.parentElement); const i=bs.indexOf(b); bs.forEach((x,k)=>{ if(k<=i) setTimeout(()=>x.classList.add('on'),(k)*(RM?0:160)); }); if(i===bs.length-1) emit('chain',b); });
 
-/* ================= 入境 ================= */
-INIT_GATE();
-function INIT_GATE(){
-  const g=$('#petals'); let html='';
-  for(let i=0;i<8;i++) html+=`<path class="pet" transform="rotate(${i*45})" d="M0 -12 C 14 -24, 12 -44, 0 -54 C -12 -44, -14 -24, 0 -12 Z"/>`;
-  g.innerHTML=html; let n=0; const ps=$$('.pet',g);
-  $('#lotus').onclick=()=>{ if(n<8){ ps[n].classList.add('on'); n++; }
-    $('#lotusHint').textContent=n<8?`已折開 ${n} / 8 瓣`:'蓮花開了 · 入境中';
-    if(n===8) setTimeout(()=>{location.hash='atlas'},RM?0:600); };
-}
-
 /* ================= 各場域初始化 ================= */
 const INIT={
   atlas(){
     const ISLES=[
-      {id:'underground',nm:'地下留痕',en:'UNDERGROUND TRACES',v:'留存',c:'#ff9fd8',x:20,y:27,img:'h05'},
-      {id:'translation',nm:'身體轉譯',en:'BODY TRANSLATION',v:'轉化',c:'#9fd4ff',x:80,y:27,form:'liquid'},
-      {id:'symbiosis',nm:'回歸共生',en:'RETURN TO SYMBIOSIS',v:'回歸',c:'#9ff0c2',x:20,y:76,form:'growth'},
-      {id:'beyond',nm:'異域續存',en:'EXISTENCE BEYOND',v:'移轉',c:'#8ea0ff',x:80,y:76,form:'orbit'},
+      {id:'underground',nm:'地下留痕',en:'UNDERGROUND TRACES',v:'留存',c:'#ff9fd8',x:20,y:24,img:'h05'},
+      {id:'translation',nm:'身體轉譯',en:'BODY TRANSLATION',v:'轉化',c:'#9fd4ff',x:80,y:24,form:'liquid'},
+      {id:'symbiosis',nm:'回歸共生',en:'RETURN TO SYMBIOSIS',v:'回歸',c:'#9ff0c2',x:20,y:79,form:'growth'},
+      {id:'beyond',nm:'異域續存',en:'EXISTENCE BEYOND',v:'移轉',c:'#8ea0ff',x:80,y:79,form:'orbit'},
       {id:'oracle',nm:'擇終殿',en:'THE ORACLE',v:'擇',c:'#d9c7ff',x:50,y:50,img:'shrine-a',center:1},
       {id:'century',nm:'百年之井',en:'TIME WELL',v:'百',c:'#ffe29a',x:50,y:12,form:'well',small:1},
       {id:'archive',nm:'檔案館',en:'ARCHIVE',v:'藏',c:'#c8b4ff',x:50,y:92,form:'stack',small:1}];
-    const map=$('#map');
-    ISLES.forEach(s=>{ const a=document.createElement('a'); a.href='#'+s.id; a.className='isle'+(s.small?' small':'')+(s.center?' center':''); a.dataset.id=s.id;
-      a.style.cssText=`left:${s.x}%;top:${s.y}%;--c:${s.c}`; a.dataset.depth=s.center?.5:(s.small?1.6:1);
-      a.innerHTML=`<div class="art">${s.img?`<img class="float glow" src="assets/${s.img}.webp" alt="" style="">`:`<canvas width="560" height="${s.small?560:450}"></canvas>`}${s.center||s.small?'':`<span class="verb">${s.v}</span>`}</div><span class="en">${s.en}</span><span class="nm">${s.nm}</span>`;
-      map.appendChild(a); const cv=$('canvas',a); if(cv) regForm(cv,s.form); });
-    const tip=document.createElement('p'); tip.className='map-tip'; tip.textContent='每座島有四關，全部通過就會蓋上印記。紀錄只存在你這台裝置。'; map.appendChild(tip);
-    const L=$('#mapLines'); L.innerHTML=ISLES.filter(s=>!s.center).map(s=>`<path d="M50 31.25 Q ${(50+s.x)/2+(s.y<50?-6:6)} ${(31.25+s.y*.625)/2} ${s.x} ${s.y*.625}" fill="none" stroke="${s.c}" stroke-opacity=".45" stroke-width=".18" stroke-dasharray=".6 1.2"><animate attributeName="stroke-dashoffset" from="0" to="-3.6" dur="${RM?0:4}s" repeatCount="indefinite"/></path>`).join('')
-      +`<ellipse cx="50" cy="31.25" rx="16" ry="6" fill="none" stroke="#d9c7ff" stroke-opacity=".25" stroke-width=".15"/>`;
-    addEventListener('pointermove',()=>{ if(curScene!=='atlas'||RM) return; $$('.isle .art',map).forEach(el=>{const d=+el.parentElement.dataset.depth; el.style.translate=`${(mouse.x-.5)*-24*d}px ${(mouse.y-.5)*-18*d}px`;}); },{passive:true});
+    /* 星圖改為「場景地圖」：底圖 assets/atlas-bg.webp，七個地點以標記釘在場景上
+       px/py＝標記在底圖上的位置（%），pic＝滑過時浮現的插圖 */
+    // 位置對應底圖 未命名-244.png（4961×5575，裁切 y 760–5200 → 輸出 2400×2148）；數字為 %，以裁切後畫面計
+    const PIN={underground:[50,75,'h05'],translation:[50,54.1,'gen/liquid'],symbiosis:[24.3,34.5,'gen/growth'],beyond:[50,17.6,'gen/orbit'],
+               oracle:[50,37.5,'shrine-a'],century:[14.5,23.3,'gen/well'],archive:[79,43.5,'gen/stack']};
+    // 檔案館、百年之井不放在星圖上（頂欄已有 ARCHIVE、TIME WELL）
+    const ORDER=['underground','translation','symbiosis','beyond','oracle'];
+    const map=$('#map'); map.classList.add('scene-map'); $('#mapLines').innerHTML='';
+    const bg=document.createElement('img'); bg.className='map-bg'; bg.src='assets/atlas-bg.webp'; bg.alt='GOOD拜 境：蓮花神殿、水池與山丘的全景'; map.prepend(bg);
+    /* 往下捲進地底：地面線以下慢慢填上土色，越往下越深；--dig（0→1）跟著捲動 */
+    const earth=document.createElement('div'); earth.className='fx-earth'; earth.setAttribute('aria-hidden','true'); map.prepend(earth);
+    const earthBg=document.createElement('div'); earthBg.className='earth-bg'; earthBg.setAttribute('aria-hidden','true'); document.body.prepend(earthBg);
+    const GROUND=.6;   // 地面線在底圖中的高度比例
+    let digRaf=0;
+    const dig=()=>{ digRaf=0; if(document.getElementById('atlas').hidden) return;
+      const r=map.getBoundingClientRect(), g=r.top+r.height*GROUND, span=r.bottom-g;
+      const p=Math.max(0,Math.min(1,(innerHeight*.75-g)/(span*.85)));
+      document.documentElement.style.setProperty('--dig',p.toFixed(3)); };
+    addEventListener('scroll',()=>{ if(!digRaf) digRaf=requestAnimationFrame(dig); },{passive:true});
+    addEventListener('resize',dig);
+    new MutationObserver(()=>{ if(document.getElementById('atlas').hidden) document.documentElement.style.setProperty('--dig','0'); else setTimeout(dig,60); })
+      .observe(document.getElementById('atlas'),{attributes:true,attributeFilter:['hidden']});
+    setTimeout(dig,100);
+    // 飄動的雲：w 寬度、y 高度（地圖 %）、dur 飄過一次的秒數、d 起始延遲（負數＝一開始就在半路上）
+    const CLOUDS=[{w:13,y:3,dur:120,d:-15},{w:7,y:6,dur:95,d:-25},{w:9.5,y:11,dur:140,d:-70},{w:5.5,y:8.5,dur:85,d:-60},
+                  {w:11,y:15.5,dur:150,d:-110},{w:6.5,y:13.5,dur:105,d:-5}];
+    CLOUDS.slice().reverse().forEach(c=>{ const d=document.createElement('div'); d.className='cloud'; d.setAttribute('aria-hidden','true');
+      d.style.cssText=`--cw:${c.w}%;top:${c.y}%;animation-duration:${c.dur}s;animation-delay:${c.d}s`;
+      d.innerHTML=`<img src="assets/cloud.webp" alt="" style="animation-delay:${(c.d/7).toFixed(1)}s">`; bg.after(d); });
+    /* 小人：站在湖面、山坡上各自輕輕動；「無人祭祀」時一個個走出畫面，再按一次才走回來。
+       x,y：腳底在地圖上的位置（%）；w：寬度（地圖寬 %）；face：圖裡面朝的方向（1 右、-1 左）；out：離開的方向 */
+    const FOLK=[
+      {f:'fig-boat', x:37,  y:58.6,w:8.2,face:1, out:-1,a:'row'},
+      {f:'fig-pray', x:27,  y:50.2,w:2.1,face:1, out:-1,a:'pray'},
+      {f:'fig-bow',  x:86.5,y:45.5,w:1.9,face:-1,out:1, a:'bow'},
+      {f:'fig-kneel',x:79,  y:61.5,w:2.9,face:1, out:1, a:'kneel'},
+      {f:'fig-pray', x:64,  y:47.2,w:1.8,face:-1,out:1, a:'pray',d:-1.6},
+      {f:'fig-bow',  x:24,  y:61,  w:1.7,face:1, out:-1,a:'bow',d:-1.2}];
+    const folk=FOLK.map(p=>{ const e=document.createElement('div'); e.className='folk folk-'+p.a; e.setAttribute('aria-hidden','true');
+      e.style.cssText=`left:${p.x}%;top:${p.y}%;width:${p.w}%`;
+      e.innerHTML=`<div class="folk-w"><div class="folk-f" style="--face:${p.face}"><img src="assets/${p.f}.webp" alt="" style="animation-delay:${p.d||0}s"></div></div>`;
+      map.append(e); return {p,e,w:e.firstChild,fl:e.querySelector('.folk-f')}; });
+    let folkOut=false;
+    const folkGo=out=>{ if(out===folkOut) return; folkOut=out;
+      folk.forEach((o,k)=>{ const {p,e,w,fl}=o; clearTimeout(o.t);
+        const r=e.getBoundingClientRect(), dist=p.out<0?r.right+30:innerWidth-r.left+30;
+        const sp=p.a==='row'?150:95, dur=Math.min(14,Math.max(4,dist/sp)), lag=out?k*.35:k*.25;
+        const dir=out?p.out:-p.out;                       // 走的方向
+        fl.style.setProperty('--walk',dir*p.face);           // 臉朝走的方向
+        e.classList.remove('gone'); w.style.transition=`translate ${dur}s linear ${lag}s`;
+        o.t=setTimeout(()=>e.classList.add('walking'),lag*1000);
+        w.style.translate=out?`${p.out*dist}px 0`:'0 0';
+        o.t2&&clearTimeout(o.t2); o.t2=setTimeout(()=>{ e.classList.remove('walking'); if(out) e.classList.add('gone'); },(lag+dur)*1000); }); };
+    const list=document.createElement('ol'); list.className='atlas-list';
+    ORDER.forEach((id,k)=>{ const s=ISLES.find(i=>i.id===id), [px,py]=PIN[id], no=String(k+1).padStart(2,'0');
+      const a=document.createElement('a'); a.href='#'+id; a.className='isle pin'+(px<10?' edge-l':'')+(px>90?' edge-r':''); a.dataset.id=id; a.style.cssText=`--px:${px}%;--py:${py}%`;
+      a.innerHTML=`<i class="pin-dot" aria-hidden="true"><b>${no}</b></i><span class="pin-lb"><span class="en">${s.en}</span><span class="nm">${s.nm}</span></span>`;
+      map.appendChild(a);
+      const li=document.createElement('li'); li.innerHTML=`<a class="isle" data-id="${id}" href="#${id}"><b>${no}</b><span class="nm">${s.nm}</span><span class="en">${s.en}</span></a>`; list.appendChild(li); });
+    map.after(list);
+    /* 可點的場景物件：與底圖同尺寸的去背圖層。滑到物件本體（依透明度判斷）就亮起、標記浮現，點了進入該島。
+       每張圖層可以指定一種動態：
+       sway  ：[[x,y],…] 每個物件的支點（樹底），圖會沿支點之間的中線切開，各自左右搖擺
+       ripple：[x,y] 水紋中心，脈動＋一圈圈往外擴散；drop：[上,下] 水滴所在高度，會落進水面並與漣漪同步
+       parts ：[{box:[左,上,右,下], anim:'breathe'|'spin'|'float', delay}] 把圖裡的物件框出來，各自動 */
+    const LAYERS={
+      symbiosis:[{file:'atlas-symbiosis'}],   // 樹不搖擺（要恢復：加回 sway:[[6.15,34.7],[24.3,32.5],[75.7,32.5],[93.35,34.7]]）
+      translation:[{file:'atlas-translation',ripple:[50,54.1],drop:[43.3,49.6]}],
+      underground:[{file:'atlas-underground',parts:[{box:[23.7,63.5,34.8,70.5],anim:'breathe glow'},{box:[65.2,63.5,76.1,70.5],anim:'breathe glow',delay:-1.7},
+                                                    {box:[32.6,79,47.5,88.5],anim:'breathe',delay:-.9},{box:[53.1,79,68.2,89],anim:'breathe',delay:-2.6}]}],
+      oracle:[{file:'atlas-oracle',parts:[{box:[44.5,25,55.5,37],anim:'aura'}]}],
+      beyond:[{file:'atlas-beyond',parts:[{box:[18,6,28.4,16.2],anim:'spin'},{box:[72,6.8,82,16.8],anim:'spin',delay:-9},{box:[39.5,1,60.5,16.5],anim:'float'}]}]
+    };
+    const hits=[];
+    // 有物件圖層的地點：標記平常隱藏，滑到物件上才出現
+    Object.keys(LAYERS).forEach(id=>$(`.isle.pin[data-id="${id}"]`,map)?.classList.add('by-layer'));
+    const inset=(l,t,r,b)=>`clip-path:inset(${t}% ${(100-r).toFixed(2)}% ${(100-b).toFixed(2)}% ${l}%);`;
+    Object.entries(LAYERS).flatMap(([id,arr])=>arr.map(cfg=>[id,cfg])).forEach(([id,cfg],li)=>{
+      const file=cfg.file;
+      const mk=(cls,css)=>{ const e=document.createElement('img'); e.className='map-layer'+(cls?' '+cls:''); e.dataset.id=id; e.src=`assets/${file}.webp`; e.alt=''; e.setAttribute('aria-hidden','true'); e.style.cssText=css||''; bg.after(e); return e; };
+      // 判斷滑鼠用的完整圖層（看不見）
+      const im=mk('hit','');
+      if(cfg.sway){ const xs=cfg.sway.map(p=>p[0]); cfg.sway.forEach((pv,k)=>{ const l=k?(xs[k-1]+xs[k])/2:0, r=k<xs.length-1?(xs[k]+xs[k+1])/2:100;
+          mk('sway',`--ox:${pv[0]}%;--oy:${pv[1]}%;--sd:${(-k*1.9-li*1.4).toFixed(1)}s;--sdur:${(6+(k%2)*.9).toFixed(1)}s;`+inset(l,0,r,100)); }); }
+      else if(cfg.ripple){ const top=cfg.drop?cfg.drop[1]:0, rc=inset(0,top,100,100), o=`--ox:${cfg.ripple[0]}%;--oy:${cfg.ripple[1]}%;`;
+        mk('ripple',o+rc);
+        const t0=cfg.drop?1.2:0;   // 有水滴時，漣漪對齊水滴落水的瞬間（動畫第 1.2 秒）
+        [0,1].forEach(k=>mk('ripple-echo',o+rc+`animation-delay:${(t0-k*2).toFixed(1)}s`));
+        if(cfg.drop) mk('drip',inset(0,cfg.drop[0],100,cfg.drop[1])+`--ox:${cfg.ripple[0]}%;--oy:${cfg.drop[1]}%`); }
+      else if(cfg.parts){ cfg.parts.forEach(pt=>{ const [l,t,r,b]=pt.box;
+          mk(pt.anim,inset(l,t,r,b)+`--ox:${((l+r)/2).toFixed(2)}%;--oy:${((t+b)/2).toFixed(2)}%;animation-delay:${pt.delay||0}s`); }); }
+      else mk('','');
+      im.addEventListener('load',()=>{ const W=480,H=Math.round(480*im.naturalHeight/im.naturalWidth), c=document.createElement('canvas'); c.width=W; c.height=H;
+        const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0,W,H); hits.push({id,im,W,H,a:x.getImageData(0,0,W,H).data}); },{once:true}); });
+    let hov=null;
+    const hitAt=(e)=>{ const r=bg.getBoundingClientRect(); const u=(e.clientX-r.left)/r.width, v=(e.clientY-r.top)/r.height; if(u<0||u>1||v<0||v>1) return null;
+      for(const h of hits){ const px=Math.min(h.W-1,u*h.W|0), py=Math.min(h.H-1,v*h.H|0); if(h.a[(py*h.W+px)*4+3]>60) return h; } return null; };
+    const setHov=h=>{ if(h===hov) return; if(hov){ $$(`.map-layer[data-id="${hov.id}"]`,map).forEach(x=>x.classList.remove('hov')); $(`.isle.pin[data-id="${hov.id}"]`,map)?.classList.remove('hov'); }
+      hov=h; map.classList.toggle('on-layer',!!h); if(h){ $$(`.map-layer[data-id="${h.id}"]`,map).forEach(x=>x.classList.add('hov')); $(`.isle.pin[data-id="${h.id}"]`,map)?.classList.add('hov'); } };
+    map.addEventListener('pointermove',e=>{ if(e.target.closest('.isle.pin')) return setHov(null); setHov(hitAt(e)); });
+    map.addEventListener('pointerleave',()=>setHov(null));
+    map.addEventListener('click',e=>{ if(e.target.closest('.isle.pin')) return; const h=hitAt(e); if(h) location.hash=h.id; });
+    const tip=document.createElement('p'); tip.className='map-tip'; tip.textContent='每座島有四關，全部通過就會蓋上印記。紀錄只存在你這台裝置。'; list.after(tip);
+    /* 剛進到「境」時的引導：四處探索＋往下滑；一捲動或點進場景就收起來，下次進來再出現 */
+    const guide=document.createElement('div'); guide.className='atlas-guide'; guide.setAttribute('role','note');
+    const touch=matchMedia('(hover:none)').matches;
+    guide.innerHTML=`<b>四處探索 · EXPLORE</b><span>${touch?'點點看會發光的地方':'滑過會發光的地方，點進去看看'}</span><span class="ag-down">往下滑，地底還有東西 <i aria-hidden="true"></i></span>`;
+    document.body.append(guide);
+    const guideSync=()=>{ const show=!document.getElementById('atlas').hidden && scrollY<40; guide.classList.toggle('on',show); };
+    addEventListener('scroll',guideSync,{passive:true});
+    new MutationObserver(()=>setTimeout(guideSync,400)).observe(document.getElementById('atlas'),{attributes:true,attributeFilter:['hidden']});
+    setTimeout(guideSync,400);
+
+    /* ---------- 左側豎排：情境切換（可同時開好幾個）；也可以用相機手勢控制（palm.js） ---------- */
+    const CONDS=[
+      {id:'rain',nm:'下雨',en:'HEAVY RAIN',hint:'兩手快速往下',say:'雨季越來越長：地下的墓室開始進水，遺骸必須搬遷。',
+       ic:'<path d="M7 14a4 4 0 0 1-.6-8 5 5 0 0 1 9.6-1A3.6 3.6 0 0 1 17 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>'},
+      {id:'sea',nm:'海平面上升',en:'SEA LEVEL RISE',hint:'手掌放平往上抬／往下壓',say:'海平面上升：低處的墓地與水池被淹沒，紀念只能往高處去。',
+       ic:'<path d="M3 15c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0M3 19c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0"/><path d="M12 11V3m-3 3l3-3 3 3"/>'},
+      {id:'none',nm:'無人祭祀',en:'NO ONE LEFT',hint:'揮手說掰掰',say:'無人祭祀：沒有人再來點香，紀念慢慢褪色、停止。',
+       ic:'<path d="M6 20h12M8 20l1-5h6l1 5"/><path d="M10 15V7M12 15V5M14 15V7"/><path d="M4 4l16 16"/>'},
+      {id:'night',nm:'夜晚',en:'NIGHTFALL',hint:'手掌一直開合',say:'夜晚：天色暗下來，只剩紀念的光。',
+       ic:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'}];
+    const rail=document.createElement('div'); rail.className='cond-rail'; rail.setAttribute('role','group'); rail.setAttribute('aria-label','情境切換');
+    rail.innerHTML=CONDS.map(c=>`<button type="button" class="cr-b" data-cond="${c.id}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${c.ic}</svg><span class="cr-lb"><b>${c.nm}</b><small>${c.en}</small><i>手勢：${c.hint}</i></span></button>`).join('')
+      +`<span class="cr-sep" aria-hidden="true"></span><button type="button" class="cr-b cr-cam" data-cam-toggle aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V12m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-.6a6 6 0 0 1-5-2.7L4.6 15a1.6 1.6 0 0 1 2.6-1.8L8 14"/></svg><span class="cr-lb"><b>用手勢控制</b><small>CAMERA GESTURES</small><i>影像只在你的裝置上分析</i></span></button>`;
+    const cap=document.createElement('p'); cap.className='cond-cap'; cap.setAttribute('aria-live','polite');
+    map.before(rail); map.after(cap);
+    // 效果圖層：雨滴、上升的水面、無人時的薄霧
+    const rain=document.createElement('div'); rain.className='fx-rain'; rain.setAttribute('aria-hidden','true');
+    rain.innerHTML=Array.from({length:70},()=>{ const s=(6+Math.random()*10).toFixed(1); return `<i style="left:${(Math.random()*100).toFixed(1)}%;width:${s}px;animation-duration:${(0.9+Math.random()*0.9).toFixed(2)}s;animation-delay:${(-Math.random()*2).toFixed(2)}s;opacity:${(.55+Math.random()*.45).toFixed(2)}"></i>`; }).join('');
+    const sea=document.createElement('div'); sea.className='fx-sea'; sea.setAttribute('aria-hidden','true'); sea.innerHTML='<i class="w1"></i><i class="w2"></i>';
+    const haze=document.createElement('div'); haze.className='fx-haze'; haze.setAttribute('aria-hidden','true');
+    map.append(rain,sea,haze);
+    const on=new Set(); let seaLv=0; const SEA_ON=.52;
+    const render=()=>{ $$('.cr-b[data-cond]',rail).forEach(b=>{ const a=on.has(b.dataset.cond); b.classList.toggle('on',a); b.setAttribute('aria-pressed',String(a)); });
+      CONDS.forEach(c=>{ if(c.id==='night') document.documentElement.classList.toggle('gb-night',on.has('night')); else map.classList.toggle('cond-'+c.id,on.has(c.id)); });
+      map.style.setProperty('--sea',seaLv.toFixed(3)); folkGo(on.has('none'));
+      cap.innerHTML=CONDS.filter(c=>on.has(c.id)).map(c=>`<span>${c.say}</span>`).join('')+(on.size?'<em>推測情境示意</em>':''); };
+    const setCond=(id,act)=>{ if(act===undefined) act=!on.has(id); act?on.add(id):on.delete(id);
+      if(id==='sea') seaLv=act?(seaLv>.03?seaLv:SEA_ON):0; render(); };
+    const setSea=v=>{ seaLv=Math.max(0,Math.min(.62,v)); seaLv>.03?on.add('sea'):on.delete('sea'); render(); };
+    $$('.cr-b[data-cond]',rail).forEach(b=>b.addEventListener('click',()=>setCond(b.dataset.cond)));
+    // 相機手勢（palm.js 發出）
+    window.gbAtlas={ toggle:setCond, setSea, get sea(){ return seaLv; }, isOn:id=>on.has(id) };
+    document.addEventListener('gb-gesture',e=>{ const {type,value}=e.detail||{};
+      if(type==='sea-delta') setSea(seaLv+value); else if(type==='rain') setCond('rain'); else if(type==='wave') setCond('none'); else if(type==='blink') setCond('night'); });
+    // 離開星圖時，夜晚不要帶到其他頁
+    new MutationObserver(()=>{ document.documentElement.classList.toggle('gb-night',on.has('night')&&!document.getElementById('atlas').hidden); })
+      .observe(document.getElementById('atlas'),{attributes:true,attributeFilter:['hidden']});
   },
-  underground(sc){ initRealm(sc); initReel(); initXray(); initHot(); miniNest(); buildLab(); },
+  underground(sc){ initRealm(sc); initUGEra(); buildLab(); initUGTabs(sc); },   // CH.01／03 在 tomb.js，CH.04 在 charm.js
   translation(sc){ initRealm(sc); initFurnace(); initChrysalis(); },
   symbiosis(sc){ initRealm(sc); initGallLab(); },
   beyond(sc){ initRealm(sc); initEcho(); initBeacon(); },
@@ -420,66 +563,100 @@ const INIT={
 };
 function markAtlas(){ $$('.isle').forEach(a=>a.classList.toggle('visited',!!PASS.stamps[a.dataset.id])); }
 
-/* ---------- 地下留痕 ---------- */
-function initReel(){ const imgs=$$('#reel .reel-stage img'), bs=$$('#reel .reel-steps button'); let k=0,tm;
-  const set=i=>{k=i; imgs.forEach((m,j)=>m.classList.toggle('on',j===i)); bs.forEach((b,j)=>b.classList.toggle('on',j===i));};
-  bs.forEach((b,i)=>b.onclick=()=>{clearInterval(tm);set(i);emit('reel',b,i);});
-  if(!RM) tm=setInterval(()=>{ if(curScene==='underground') set((k+1)%4); },3600); }
-function initXray(){ const x=$('#xray'), lens=$('.lens',x), img=$('img',x);
-  let trav=0,lx=null,ly=null;
-  const mv=e=>{ const r=x.getBoundingClientRect(), px=e.clientX-r.left, py=e.clientY-r.top, z=2;
-    if(lx!==null){ trav+=Math.hypot(px-lx,py-ly); if(trav>500&&trav<1e9){ trav=1e9; emit('xray',x); } } lx=px; ly=py;
-    lens.style.left=px+'px'; lens.style.top=py+'px'; lens.style.backgroundImage=`url(${img.src})`;
-    lens.style.backgroundSize=`${r.width*z}px ${r.height*z}px`; lens.style.backgroundPosition=`${-px*z+75}px ${-py*z+75}px`; };
-  x.addEventListener('pointermove',mv); x.addEventListener('pointerdown',e=>{x.classList.add('touch');mv(e);}); x.addEventListener('pointerup',()=>x.classList.remove('touch')); x.addEventListener('pointerleave',()=>x.classList.remove('touch')); }
-function initHot(){ const PINS=[[50,15,'墓碑','刻上名字與堂號，讓後來的人知道這裡安葬的是誰。'],[50,33,'墓埕與供台','祭拜發生的地方。生者站在這裡，與亡者隔著一層土。'],[78,38,'墓手與護牆','左右展開的牆像擁抱，圍出一個被保護的空間。'],[50,80,'地下墓穴','棺木真正安放的位置，在地面之下。地上的一切，都是為了標記它。'],[8,30,'祭拜者','墓的尺度，是為了站在它面前的人而設計的。']];
-  const h=$('#hot'), note=$('#pinNote');
-  PINS.forEach(([x,y,t,d],i)=>{ const b=document.createElement('button'); b.className='pin'; b.style.left=x+'%'; b.style.top=y+'%'; b.textContent=i+1; b.setAttribute('aria-label',t);
-    b.onclick=()=>{ $$('.pin',h).forEach(p=>p.classList.toggle('on',p===b)); note.innerHTML=`<span class="mono">Part ${i+1} / 5</span><h4>${t}</h4><p>${d}</p>`; emit('pin',h,i); }; h.appendChild(b); }); }
-function miniNest(){
-  const s=$('#miniNest');
-  if((window.GB_GEN||[]).includes('anthill')){ const im=new Image(); im.src='assets/gen/anthill.webp'; im.alt=''; im.className='genimg'; s.replaceWith(im); return; }
-  const N=[[200,150],[118,212],[284,206],[150,290],[256,284],[200,352]]; const E=[[0,1],[0,2],[1,3],[2,4],[1,4],[3,5],[4,5]];
-  const P=E.map(([a,b])=>{ const [x1,y1]=N[a],[x2,y2]=N[b], mx=(x1+x2)/2+(y2-y1)*.18, my=(y1+y2)/2-(x2-x1)*.08; return `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`; });
-  let h=`<defs>
-    <radialGradient id="mnCh" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ffd9f0"/><stop offset=".75" stop-color="#d9c7ff"/><stop offset="1" stop-color="#a9b8ff"/></radialGradient>
-    <radialGradient id="mnIn" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffb3dc" stop-opacity=".7"/><stop offset="1" stop-color="#8f7cff" stop-opacity=".25"/></radialGradient>
-    <linearGradient id="mnTube" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffc7ec"/><stop offset=".5" stop-color="#e3d4ff"/><stop offset="1" stop-color="#b9f3da"/></linearGradient>
-    <linearGradient id="mnSoil" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe3f4" stop-opacity=".9"/><stop offset=".5" stop-color="#e6dcff" stop-opacity=".85"/><stop offset="1" stop-color="#c9ecff" stop-opacity=".9"/></linearGradient>
-    <linearGradient id="mnPodG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ff9fd8"/><stop offset="1" stop-color="#b48cff"/></linearGradient>
-    <linearGradient id="mnStone" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd6ff"/></linearGradient>
-    <clipPath id="mnClip"><circle cx="200" cy="200" r="196"/></clipPath>
-    <filter id="mnSoft"><feGaussianBlur stdDeviation="5"/></filter></defs><g clip-path="url(#mnClip)">`;
-  // 土層：半透明珠光色帶，緩慢起伏
-  h+=`<path d="M-10 118 Q 100 98 200 116 T 410 110 V 410 H -10 Z" fill="url(#mnSoil)"/>`;
-  [160,226,300,360].forEach((y,k)=>h+=`<path class="mn-layer" style="animation-delay:${-k*1.4}s" d="M-10 ${y} Q 100 ${y-14} 200 ${y+4} T 410 ${y-6}" fill="none" stroke="${['#ffb3dc','#c8b4ff','#9fe8c8','#9fd4ff'][k]}" stroke-width="10" stroke-opacity=".28" stroke-linecap="round"/>`);
-  // 地下水：底部發光水面
-  h+=`<path class="mn-water" d="M-20 372 Q 60 360 140 372 T 300 372 T 460 372 V 420 H -20 Z" fill="#7cc8ff" fill-opacity=".45"/>`;
-  // 地面：小墓碑＋蓮花
-  h+=`<g transform="translate(200 104)"><ellipse cx="0" cy="12" rx="54" ry="10" fill="#fff" opacity=".8" filter="url(#mnSoft)"/>
-      <path d="M-22 10 V-26 a22 22 0 0 1 44 0 V10 Z" fill="url(#mnStone)" stroke="#fff" stroke-width="2"/><path d="M-12 -24 a12 12 0 0 1 24 0 V2 h-24Z" fill="#ffd9f0"/>
-      ${[-50,-25,0,25,50].map(a=>`<path transform="rotate(${a}) translate(0 -40)" d="M0 0 C 7 -6 6 -15 0 -20 C -6 -15 -7 -6 0 0Z" fill="#ff9fd8" opacity=".9"/>`).join('')}</g>`;
-  h+=`<path d="M200 114 V 150" stroke="url(#mnTube)" stroke-width="15" stroke-linecap="round"/>`;
-  // 通道：亮面管子＋流動的光
-  P.forEach(d=>h+=`<path d="${d}" fill="none" stroke="#8f7cff" stroke-opacity=".18" stroke-width="20" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#mnTube)" stroke-width="14" stroke-linecap="round"/><path class="mn-flow" d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 18"/>`);
-  // 墓室：珠光膠囊＋內部暖光
-  N.forEach(([x,y],k)=>h+=`<g class="mn-room" data-k="${k}" transform="translate(${x} ${y})"><ellipse rx="46" ry="28" fill="#8f7cff" opacity=".22" filter="url(#mnSoft)" cy="6"/>
-      <ellipse rx="42" ry="25" fill="url(#mnCh)" stroke="#fff" stroke-width="2"/><ellipse class="mn-light" rx="28" ry="13" cy="3" fill="url(#mnIn)"/>
-      <ellipse rx="26" ry="6" cx="-6" cy="-14" fill="#fff" opacity=".75"/></g>`);
-  // 小螞蟻：沿通道搬運
-  P.forEach((d,k)=>{ if(k%2) return; h+=`<g><circle r="3.2" fill="#3b2a6b"/><circle r="2.2" cx="4" fill="#3b2a6b"/><animateMotion dur="${5+k}s" repeatCount="indefinite" rotate="auto" path="${d}" ${k%4?'keyPoints="1;0" keyTimes="0;1" calcMode="linear"':''}/></g>`; });
-  h+=`</g><g id="mnPod"><ellipse rx="30" ry="14" fill="#ff9fd8" opacity=".55" filter="url(#mnSoft)"/><rect x="-22" y="-10" width="44" height="20" rx="10" fill="url(#mnPodG)" stroke="#fff" stroke-width="2"/><rect x="-14" y="-6" width="18" height="4" rx="2" fill="#fff" opacity=".85"/><circle cx="12" r="3" fill="#fff6c8"/></g>`;
-  s.innerHTML=h; const pod=$('#mnPod',s); const rooms=$$('.mn-room',s); const route=[5,3,1,0,2,4,5]; let k=0;
-  const step=()=>{ const r=route[k%route.length], [x,y]=N[r]; pod.style.transform=`translate(${x}px,${y}px)`; rooms.forEach((g,i)=>g.classList.toggle('on',i===r)); k++; };
-  step(); pod.getBoundingClientRect(); pod.style.transition='transform 1.4s cubic-bezier(.6,0,.4,1)';
-  if(!RM) setInterval(()=>{ if(curScene==='underground') step(); },1800);
-}
+/* ---------- 地下留痕：每章一個互動 ---------- */
+// CH.01 按住掃描：掃描線往地底推進，一層層照出蟻巢墓室與田野筆記
+function initUGProbe(){ const box=$('#ugProbe'); if(!box) return;
+  const G=70, B=590, DEP=y=>((y-G)/(B-G)*14);   // 畫面 y → 深度（公尺）
+  const N=[[500,150],[300,230],[690,250],[180,360],[450,340],[800,380],[330,470],[610,490]];
+  const E=[[0,1],[0,2],[1,3],[1,4],[2,4],[2,5],[3,6],[4,6],[4,7],[5,7],[6,7]];
+  const TRAIL=[0,2,4,1,3,6,7];                    // 保存艙走過的房間（最後停在 7）
+  const NOTES=[[.2,'土層有被挖開、又回填的痕跡。'],[.4,'發現一條通道，寬度剛好容納一具保存艙。'],[.6,'墓室是空的。地面上的墓碑標記的，就是這個位置。'],
+               [.8,'通道裡有反覆拖行的刮痕，方向不只一個。'],[1,'找到保存艙。它離原本的墓室很遠，至少移動過 6 次。']];
+  let s=`<svg viewBox="0 0 1000 ${B+10}" role="img" aria-label="出土樣本 UT-01 剖面：按住掃描，照出地底像蟻巢的墓室">
+    <defs><pattern id="ugHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#717071" stroke-opacity=".13" stroke-width="1"/></pattern>
+      <clipPath id="ugSeen"><rect id="ugSeenR" x="0" y="0" width="1000" height="${G}"/></clipPath></defs>
+    <line x1="0" y1="${G}" x2="1000" y2="${G}" stroke="#717071" stroke-width="1.2"/>
+    <text x="0" y="${G-12}" class="ug-t">GROUND · 舊公墓區・2126</text>
+    <g transform="translate(500 ${G})" fill="#fff" stroke="#717071" stroke-width="1.2"><path d="M-16 0V-30a16 16 0 0 1 32 0V0Z"/><line x1="-34" y1="0" x2="34" y2="0"/></g>
+    <line x1="500" y1="${G}" x2="500" y2="150" stroke="#717071" stroke-dasharray="3 5" stroke-opacity=".6"/>`;
+  [2,6,10,14].forEach(m=>{ const y=G+m/14*(B-G); s+=`<line x1="40" y1="${y}" x2="1000" y2="${y}" stroke="#717071" stroke-opacity=".18" stroke-dasharray="2 6"/><text x="0" y="${y+4}" class="ug-t">−${m}m</text>`; });
+  s+=`<g clip-path="url(#ugSeen)">`;
+  E.forEach(([a,b])=>{ const [x1,y1]=N[a],[x2,y2]=N[b]; s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#717071" stroke-width="16" stroke-linecap="round" stroke-opacity=".35"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="13" stroke-linecap="round"/>`; });
+  N.forEach(([x,y],i)=>{ s+=`<ellipse cx="${x}" cy="${y}" rx="62" ry="30" fill="#fff" stroke="#717071" stroke-width="1.2"/><text x="${x}" y="${y+48}" text-anchor="middle" class="ug-t">C-${String(i+1).padStart(2,'0')}</text>`; });
+  const tp=TRAIL.map(i=>N[i]); s+=`<path d="M${tp.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="#ff9fd8" stroke-width="2" stroke-dasharray="5 6"/>`;
+  tp.slice(0,-1).forEach(([x,y],k)=>s+=`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#ff9fd8" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" class="ug-t" style="fill:#e0679f">${k+1}</text>`);
+  const [px,py]=N[TRAIL[TRAIL.length-1]];
+  s+=`<g transform="translate(${px} ${py})"><rect x="-34" y="-14" width="68" height="28" rx="14" fill="#ffd3ea" stroke="#ff9fd8" stroke-width="1.5"/><rect x="-22" y="-7" width="26" height="4" rx="2" fill="#fff"/></g></g>`;
+  s+=`<rect id="ugFog" x="0" y="${G}" width="1000" height="${B-G}" fill="url(#ugHatch)"/>
+    <g id="ugLine"><line x1="0" x2="1000" y1="0" y2="0" stroke="#717071" stroke-width="1.4"/><rect x="884" y="-24" width="116" height="20" fill="#fff"/><text x="1000" y="-9" text-anchor="end" class="ug-t" id="ugDep">SCAN −0.0m</text></g></svg>`;
+  box.innerHTML=`<div class="ug-probe-in"><div class="ug-probe-view">${s}</div>
+    <div class="ug-probe-side"><p class="ug-scrollhint mono">往下滑，往地底掃描 ↓</p>
+      <p class="mono ug-k">FIELD NOTES 田野筆記</p><ol class="ug-notes">${NOTES.map(([d,t],i)=>`<li data-i="${i}"><span class="mono">−${Math.round(d*14)}m</span>${t}</li>`).join('')}</ol></div></div>`;
+  const svg=$('svg',box), seen=$('#ugSeenR',svg), fog=$('#ugFog',svg), line=$('#ugLine',svg), dep=$('#ugDep',svg), notes=$$('.ug-notes li',box), view=$('.ug-probe-view',box), hint=$('.ug-scrollhint',box);
+  // 掃描跟著捲動：剖面圖往上捲，掃描線就往地底推進；不用按住
+  let p=0,done=false,raf=0;
+  const draw=()=>{ raf=0; if(curScene!=='underground') return; const r=view.getBoundingClientRect();
+    p=Math.max(0,Math.min(1,(innerHeight*.72-r.top)/(r.height*.8)));
+    const y=G+p*(B-G); seen.setAttribute('height',y); fog.setAttribute('y',y); fog.setAttribute('height',Math.max(0,B-y)); line.setAttribute('transform',`translate(0 ${y})`);
+    dep.textContent=`SCAN −${DEP(y).toFixed(1)}m`; notes.forEach((li,i)=>li.classList.toggle('on',p>=NOTES[i][0]-.02)); hint.classList.toggle('off',p>.05);
+    if(p>=.98&&!done){ done=true; emit('probe',box); } };
+  addEventListener('scroll',()=>{ if(!raf) raf=requestAnimationFrame(draw); },{passive:true}); addEventListener('resize',draw);
+  draw(); }
+
+// CH.02／CH.03 拖曳時間軸：同一個元件，左邊是圖，右邊是說明，拖到最後一格就完成這一章
+function ugScrub(id,task,stops,label){ const box=$('#'+id); if(!box) return;
+  box.innerHTML=`<div class="ug-scrub-in"><div class="ug-stage">${stops.map((s,i)=>s.img?`<img class="glow" src="assets/${s.img}.webp" alt="${s.alt||s.t}" data-i="${i}" loading="lazy">`:`<div class="ug-chips" data-i="${i}">${(s.chips||[]).map(c=>`<span>${c}</span>`).join('')}</div>`).join('')}</div>
+    <div class="ug-say" aria-live="polite"></div></div>
+    <div class="ug-rail"><input type="range" min="0" max="${stops.length-1}" step="1" value="0" aria-label="${label}">
+      <ol>${stops.map((s,i)=>`<li><button type="button" data-i="${i}"><i></i><span>${s.k}</span></button></li>`).join('')}</ol></div>`;
+  const inp=$('input',box), say=$('.ug-say',box), items=$$('.ug-stage>[data-i]',box), ticks=$$('.ug-rail button',box); let fired=false;
+  const set=i=>{ i=+i; inp.value=i; box.style.setProperty('--f',(i/(stops.length-1)).toFixed(3));
+    items.forEach(e=>e.classList.toggle('on',+e.dataset.i===i)); ticks.forEach(b=>{ const k=+b.dataset.i; b.classList.toggle('on',k===i); b.classList.toggle('past',k<i); });
+    const s=stops[i]; say.innerHTML=`<span class="mono">${String(i+1).padStart(2,'0')} / ${String(stops.length).padStart(2,'0')}</span><b>${s.t}</b><p>${s.d}</p>${s.link?`<button type="button" class="ug-link" data-go="u3">${s.link}</button>`:''}`;
+    if(i===stops.length-1&&!fired){ fired=true; emit(task,box); } };
+  inp.addEventListener('input',()=>set(inp.value)); ticks.forEach(b=>b.onclick=()=>set(b.dataset.i)); set(0); }
+function initUGLife(){ ugScrub('ugLife','life',[
+  {k:'擇地',t:'擇地掘穴',d:'依地形與水土選定位置，挖出墓穴。',img:'h01',alt:'兩人在山坡上挖掘墓穴，穴邊架著梯子'},
+  {k:'下葬',t:'入棺下葬',d:'棺木放進墓穴，亡者的位置從此確定。',img:'h02',alt:'兩人合力把棺木放進墓穴'},
+  {k:'覆土',t:'覆土封穴',d:'土層包覆，身體與土地相連。',img:'h03',alt:'棺木在穴中，一人在地面覆土'},
+  {k:'起墳',t:'起墳立界',d:'堆成墳丘，界定這塊地屬於誰。',img:'h04',alt:'堆成的墳丘，前方圍著一圈石塊'},
+  {k:'立碑',t:'立碑・家族墓',d:'後代立碑、整修成家族墓，墓成為清明祭拜、家族團聚的地方。',img:'h05',alt:'有墓碑、墓手與花瓶的墓'},
+  {k:'室內葬',t:'室內葬：墓與屋',d:'墓室像一間屋，分隔出放置遺骸、供品與祭祀的空間；生者用住屋的秩序安排亡者。',img:'h07',alt:'室內葬剖面：長形屋頂下方設有收納遺骸的空間'},
+  {k:'複體葬',t:'複體葬：一室之中，不只一位亡者',d:'先人的遺骨與新葬者共處一室，遺骨的位置透露輩分。墓不屬於一個人，而是一個家族時間的累積。',img:'h09',alt:'橫向墓室中，一側堆放著先人遺骨，另一側躺著完整的骨骸'}],'一座墓的一生：時間軸'); }
+function initUGEra(){ ugScrub('ugEra','era',[
+  {k:'土石',t:'土與石',d:'就地取材的石塊與石條，最早也最耐久的墓材。能用什麼材料，取決於附近有什麼山與河。',img:'h11',alt:'石塊與石材方柱'},
+  {k:'磚',t:'燒製的磚',d:'磚讓墓體能砌出更精確的弧線與牆面。燒磚需要窯與工匠，墓也記錄了地方產業。',img:'h12',alt:'砌成牆面的紅磚'},
+  {k:'灰泥',t:'灰泥與砌造',d:'黏合與抹面的技術，決定一座墓能撐多久。這些工藝正隨著墓區清理一起消失。',img:'h13',alt:'石塊、灰泥與抹刀'},
+  {k:'紋樣',t:'把祝福刻進墓體',d:'松、竹、葫蘆與筆，各自寄託長壽、氣節、福祿與功名。墓上刻的，是生者對後代的期望。',img:'h15',alt:'松、竹、葫蘆與毛筆紋樣',link:'把祝福刻進你的墓 → 03'},
+  {k:'花磚',t:'花磚與流行',d:'花磚替墓面增加光澤與色彩，也透露家族的經濟能力；樣式能幫助判斷墓的年代。',img:'h14a',alt:'藍底粉花的花磚'},
+  {k:'地上化',t:'墓從地下走到地上',d:'地面上的部分給生者祭拜，地面下的部分留給亡者。地上的一切，都是為了標記地下的那個位置。',img:'h10',alt:'地上墓碑與地下墓穴的剖面'},
+  {k:'今天',t:'今天：土地開始不穩定',d:'許多有營造價值的墓區正面臨遷葬與清理；火化與納骨塔成為主流；極端降雨、淹水與地下水位改變，讓「固定的位置」不再可靠。',
+   chips:['都市發展與土地使用改變','公墓遷葬與清理','殯葬轉向火化與納骨','極端降雨更頻繁','淹水風險增加','地下水位與土壤環境變化']}],'時代變遷：年代拉桿'); }
+
+// 01–04 共用一個框：上方章節列＝分頁，一次只顯示一章
+function initUGTabs(sc){ const ids=['u1','u2','u3','u4'], chs=ids.map(id=>document.getElementById(id)); if(chs.some(c=>!c)) return;
+  const frame=document.createElement('div'); frame.className='ug-frame'; chs[0].before(frame); chs.forEach(c=>frame.appendChild(c));
+  const nav=$('[data-chapnav]',sc);
+  chs.forEach((c,i)=>{ const f=document.createElement('nav'); f.className='ug-pager'; f.setAttribute('aria-label','切換章節');
+    f.innerHTML=(i?`<button type="button" data-go="${ids[i-1]}">← ${$('a[data-to="'+ids[i-1]+'"] b',nav).textContent}</button>`:'<span></span>')
+      +`<span class="mono">${String(i+1).padStart(2,'0')} / 04</span>`
+      +(i<3?`<button type="button" data-go="${ids[i+1]}">${$('a[data-to="'+ids[i+1]+'"] b',nav).textContent} →</button>`:'<span></span>');
+    c.appendChild(f); });
+  const show=(id,scroll)=>{ chs.forEach(c=>{ const on=c.id===id; c.hidden=!on; c.classList.toggle('ug-on',on); });
+    $$('a',nav).forEach(a=>a.classList.toggle('on',a.dataset.to===id));
+    $('#loc').textContent=sc.dataset.name+' · '+$('h3',document.getElementById(id)).textContent;
+    dispatchEvent(new Event('scroll'));   // 讓 CH.01 的掃描重新計算位置
+    if(scroll){ const top=frame.getBoundingClientRect().top+scrollY-(nav.offsetHeight+100); scrollTo({top,behavior:RM?'auto':'smooth'}); } };
+  $$('a',nav).forEach(a=>{ if(ids.includes(a.dataset.to)) a.onclick=e=>{ e.preventDefault(); show(a.dataset.to,true); }; });
+  frame.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(!b||!ids.includes(b.dataset.go)) return; show(b.dataset.go,true); });
+  window.gbUGShow=id=>show(id,true);
+  show('u1',false); }
 function buildLab(){
-  const lab=$('#lab');
+  const lab=$('#lab'); if(!lab) return;   // 地下多層墓室模擬已移除（CH.03 改成白模布置）
   lab.innerHTML=`<div class="lab-grid"><div><svg viewBox="0 0 1000 620" id="nest" role="img" aria-label="地下多層墓室剖面：保存艙依降雨與地下水位移動"></svg>
     <div class="legend"><span><i style="background:#ffc7ec"></i>保存艙</span><span><i style="background:#ff7a9e"></i>有淹水風險的墓室</span><span><i style="background:#4fb3ff"></i>地下水</span><span><i style="background:#8ad0ff;opacity:.5"></i>雨水滲入</span></div></div>
     <div class="ctrl"><div class="status" id="lStat"><i></i><span>所有墓室安全</span></div>
-      <label for="rain"><span>極端降雨強度<output id="oRain">20%</output></span><input type="range" id="rain" min="0" max="100" value="20"></label>
+      <label for="rain"><span>降雨強度（地下水位跟著上升）<output id="oRain">20%</output></span><input type="range" id="rain" min="0" max="100" value="20"></label>
       <label for="gw"><span>地下水位上升<output id="oGw">10%</output></span><input type="range" id="gw" min="0" max="100" value="10"></label>
       <div class="row"><button class="btn" id="storm">模擬暴雨</button><button class="btn" id="rise">地下水上升</button><button class="btn ghost" id="calm">雨停</button></div>
       <div class="log" id="log" aria-live="polite"></div></div></div>
@@ -541,8 +718,10 @@ function buildLab(){
       if(dist<3){p.x=tx;p.y=ty;p.path.shift();} else {p.x+=dx/dist*3.2;p.y+=dy/dist*3.2;}
       p.g.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); });
     if(!RM) requestAnimationFrame(tick); })();
-  rain.oninput=update; gw.oninput=update;
-  const ramp=(el,to,msg)=>{ say(msg,'w'); let v=+el.value; const t=setInterval(()=>{ v=Math.min(to,v+4); el.value=v; update(); if(v>=to) clearInterval(t); },120); };
+  // 簡化：只留「降雨」一根拉桿，地下水位跟著降雨上升
+  const link=()=>{ gw.value=Math.round(10+(+rain.value)*.7); };
+  rain.oninput=()=>{ link(); update(); }; gw.oninput=update;
+  const ramp=(el,to,msg)=>{ say(msg,'w'); let v=+el.value; const t=setInterval(()=>{ v=Math.min(to,v+4); el.value=v; if(el===rain) link(); update(); if(v>=to) clearInterval(t); },120); };
   $('#storm').onclick=()=>ramp(rain,90,'氣象預警：極端降雨');
   $('#rise').onclick=()=>ramp(gw,60,'監測：地下水位持續上升');
   $('#calm').onclick=()=>{ rain.value=10; gw.value=10; update(); say('雨停。保存艙留在新的位置','m'); };

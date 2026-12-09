@@ -1,32 +1,45 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!-- GOOD拜 未知國度 · Speculative Design for Taiwan's Burial Culture -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GOOD拜 未知國度</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:search" content="GOOD拜 is an interactive exhibition site about the future of Taiwan's burial culture. Visitors enter a pastel holographic world map, explore realms such as Underground Traces, read traditional regional tomb types, build their own future tomb, throw divination blocks and print a blessing-charm receipt. White ground, gray Space Mono type, colourful 3D illustrations.">
+
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500;900&family=Noto+Sans+TC:wght@300;400;500;700&family=Syncopate:wght@400;700&family=Space+Mono&display=swap">
-<script>try{document.documentElement.dataset.world=localStorage.getItem('goodbai-world')||'dawn'}catch(e){document.documentElement.dataset.world='dawn'}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500;900&family=Noto+Sans+TC:wght@300;400;500;700&family=Syncopate:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap">
+<script>document.documentElement.dataset.world='dawn';/* 全站固定白色版本 */</script>
 <link rel="stylesheet" href="world.css">
 <link rel="stylesheet" href="fx.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="stage.css">
 <link rel="stylesheet" href="holo.css">
+<link rel="stylesheet" href="mono.css">
+<link rel="stylesheet" href="charm.css">
+<link rel="stylesheet" href="tomb.css">
+<link rel="stylesheet" href="island.css">
+<link rel="stylesheet" href="hero.css">
+<link rel="stylesheet" href="dig.css">
+<link rel="stylesheet" href="strata.css">
 
 <canvas id="nebula" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
 <div class="veil" id="veil" aria-hidden="true"></div>
 
+
 <header class="hud">
-  <a class="logo" href="#atlas" aria-label="GOOD拜，回到星圖"><img src="assets/logo.webp" alt=""></a>
+  <a class="logo" href="#gate" aria-label="GOOD拜 Speculative Design for Taiwan’s Burial Culture，回到首頁"><picture><source media="(min-width:761px)" srcset="assets/logo-lockup.webp"><img src="assets/logo.webp" alt=""></picture></a>
   <div class="loc mono"><i></i><span id="loc">入境</span></div>
   <div class="tools">
-    <button class="chipbtn" id="worldBtn" aria-label="切換晝光與夜光"><span aria-hidden="true">☼</span><span class="t">晝光</span></button>
-    <button class="chipbtn" id="soundBtn" aria-pressed="false"><span aria-hidden="true">◌</span><span class="t">聲景</span></button>
-    <a class="chipbtn" href="#archive" title="通行印記"><span class="stamps" id="hudStamps"></span><span class="t">檔案館</span></a>
-    <a class="chipbtn" href="#atlas"><span aria-hidden="true">✦</span><span class="t">星圖</span></a>
+    <a class="chipbtn" href="#atlas"><span aria-hidden="true">✦</span><span class="t">Realm</span></a>
+    <a class="chipbtn" href="#century" title="百年之井"><span aria-hidden="true">◎</span><span class="t">Time Well</span></a>
+    <a class="chipbtn" href="#archive" title="通行印記"><span class="stamps" id="hudStamps"></span><span class="t">Archive</span></a>
+    <button class="chipbtn" id="worldBtn" aria-label="切換晝光與夜光"><span aria-hidden="true">☼</span><span class="t">Day</span></button>
+    <button class="chipbtn snd" id="soundBtn" aria-pressed="false"><span aria-hidden="true">◌</span><span class="t">聲景</span><svg class="snd-ic" viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L11.5 6v12l-4.3-3.5H4z"/><path class="w1" d="M14.6 9.6a3.4 3.4 0 0 1 0 4.8"/><path class="w2" d="M16.9 7.4a6.6 6.6 0 0 1 0 9.2"/><path class="x" d="M15 10l4 4m0-4l-4 4"/></svg></button>
   </div>
 </header>
 
@@ -38,32 +51,43 @@
       <p class="mono l dim">GOOD拜 · Afterlife Realm<br>臺灣墓葬文化 × 推測設計</p>
       <p class="mono r dim">Year 2126<br>Status: 人生已登出</p>
     </div>
-    <div class="gate-shrine" id="shrine"><div class="sh-halo"></div><svg class="sh-mandala" viewBox="-100 -100 200 200" aria-hidden="true"></svg><canvas class="sh-back" aria-hidden="true"></canvas><div class="sh-body"><img src="assets/shrine-a.webp" alt="GOOD拜 主視覺：銀色蓮花座上合十靜坐的人形，四周漂浮水滴、拱門與發光圓球"></div><canvas class="sh-front" aria-hidden="true"></canvas><div class="sh-pool" aria-hidden="true"><i></i><i></i><i></i></div></div>
-    <h1 class="logo-h1"><img src="assets/logo-full.webp" alt="GOOD拜 ～GOOOOD BYE～ 台灣墓葬祭祀文化之未來推測設計"></h1>
+    <div class="gate-shrine" id="shrine"><div class="sh-halo"></div><div class="sh-body"><video class="gate-video" id="gateVideo" autoplay muted loop playsinline preload="auto" poster="assets/gate-poster.jpg" aria-label="GOOD拜 主視覺動畫：蓮花座上合十靜坐的人形，四周漂浮水滴、拱門與發光圓球"><source src="assets/gate-loop.mp4" type="video/mp4"></video>
+      <!-- 長按進入下一頁（星圖）：放在影片正中央 -->
+      <div class="gh-wrap" id="ghWrap">
+        <i class="gh-burst" aria-hidden="true"></i>
+        <button class="gh" id="holdBtn" type="button" aria-label="長按（或雙手合十）進入下一頁">
+          <!-- 平常：取景框＋HOLD TO ENTER -->
+          <i class="gh-c tl" aria-hidden="true"></i><i class="gh-c tr" aria-hidden="true"></i><i class="gh-c bl" aria-hidden="true"></i><i class="gh-c br" aria-hidden="true"></i>
+          <span class="gh-idle" id="holdIdle">HOLD TO ENTER</span>
+          <!-- 按住時才出現：光圈＋倒數 -->
+          <svg class="gh-ring" viewBox="0 0 132 132" aria-hidden="true">
+            <circle class="trk" cx="66" cy="66" r="60"/>
+            <circle class="prg" cx="66" cy="66" r="60" pathLength="1"/>
+          </svg>
+          <i class="gh-head" aria-hidden="true"><b></b></i>
+          <span class="gh-lb" aria-hidden="true"><b id="holdLb">000</b><small id="holdSub">ENTERING</small></span>
+        </button>
+        <!-- 提示：雙手合十（也可以對鏡頭合十進入） -->
+        <span class="gh-gassho" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="gs-l"><path d="M12 3.4c-1 0-1.7.8-1.9 2L9.3 11.2 6.7 14.7l2.1 5.9H12z"/><path d="M9.3 11.2l1.3 2.6M8.3 18.4H12"/></g><g class="gs-r"><g transform="matrix(-1 0 0 1 24 0)"><path d="M12 3.4c-1 0-1.7.8-1.9 2L9.3 11.2 6.7 14.7l2.1 5.9H12z"/><path d="M9.3 11.2l1.3 2.6M8.3 18.4H12"/></g></g></svg><small>雙手合十 · PALMS TOGETHER</small></span>
+      </div>
+    </div><div class="sh-pool" aria-hidden="true"><i></i><i></i><i></i></div></div>
+    <h1 class="sr-only">GOOD拜 ～GOOOOD BYE～ 台灣墓葬祭祀文化之未來推測設計</h1>
     <div class="tagline" aria-live="off">
-      <p class="tg-status"><span class="tg-dot" aria-hidden="true"></span>STATUS ▸ <s>人生進行中</s> <b>人生已登出</b></p>
-      <p class="tg-main"><span id="tgLine">但你的選擇，還在<em>線上</em>。</span><i class="tg-cursor" aria-hidden="true"></i></p>
+      <p class="tg-status"><span class="tg-dot" aria-hidden="true"></span>STATUS ▸ <s>人生進行中</s> <b>人生已登出</b><span class="tg-next"> ▸ 請雙手合十，入境未知國度</span></p>
+      <p class="tg-main"><span id="tgLine">But your choices are still <em>online</em>.</span><i class="tg-cursor" aria-hidden="true"></i></p>
     </div>
-    <div class="lotus-wrap">
-      <button class="lotus" id="lotus" aria-label="點蓮花，折開花瓣進入國度">
-        <svg viewBox="-60 -60 120 120" aria-hidden="true">
-          <defs><linearGradient id="petg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffc7ec"/><stop offset=".5" stop-color="#d9c7ff"/><stop offset="1" stop-color="#bff5dc"/></linearGradient></defs>
-          <g id="petals"></g><circle r="9" fill="url(#petg)"/>
-        </svg>
-      </button>
-      <div class="lotus-txt"><p class="lotus-call">點一下蓮花，折開一片花瓣</p><p class="mono dim" id="lotusHint">連點 8 次 · 花開就入境</p>
-      <a class="skip" href="#atlas">略過儀式</a></div>
-    </div>
+    <!-- 雙手合十進入：按下後才請求相機權限 -->
+    <button class="palm-btn" id="palmBtn" type="button" data-cam-toggle aria-label="雙手合十進入（開啟相機，影像只在你的裝置上分析）" title="對鏡頭雙手合十進入 · 影像只在你的裝置上分析，不會上傳">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g class="gs-l"><path d="M12 3.4c-1 0-1.7.8-1.9 2L9.3 11.2 6.7 14.7l2.1 5.9H12z"/><path d="M9.3 11.2l1.3 2.6M8.3 18.4H12"/></g><g class="gs-r"><g transform="matrix(-1 0 0 1 24 0)"><path d="M12 3.4c-1 0-1.7.8-1.9 2L9.3 11.2 6.7 14.7l2.1 5.9H12z"/><path d="M9.3 11.2l1.3 2.6M8.3 18.4H12"/></g></g></svg>
+    </button>
   </div>
 </section>
 
-<!-- ============ 星圖 ATLAS ============ -->
-<section class="scene" id="atlas" data-name="星圖 · Atlas" data-acc="#c8b4ff" hidden>
+<!-- ============ 境 REALM（原星圖，網址仍為 #atlas） ============ -->
+<section class="scene" id="atlas" data-name="境 · Realm" data-acc="#c8b4ff" hidden>
   <div class="wrap">
     <div class="atlas-head">
-      <p class="mono dim">Atlas of Farewell</p>
-      <h2>四座浮島，四種被留下的方式</h2>
-      <p class="dim" style="max-width:36em;margin:10px auto 0">我們從過去的墓讀過去，也讓未來的墓讀出現在。選一座島登陸；走完四座島，到中央的擇終殿領你的告別籤。</p>
+      <h2 class="sr-only">四座浮島，四種被留下的方式</h2>
     </div>
     <div class="map" id="map">
       <svg class="lines" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true" id="mapLines"></svg>
@@ -76,123 +100,51 @@
   <div class="wrap">
     <div class="realm-hero">
       <div>
-        <p class="mono kicker">Island 01 · 留存 Retain</p>
+        <p class="mono kicker"><span>第一座島</span><span>留存</span></p>
         <h2>地下<span class="holo-text">留痕</span></h2>
         <p class="en">UNDERGROUND TRACES</p>
         <p class="core">人類如何把亡者留在土地之中，<br>而土地又為後人留下哪些訊息。</p>
         <p class="dim" style="margin-top:20px;max-width:30em">往下潛。每下一層，就離今天更遠一點，也離答案更近一點。</p>
       </div>
-      <div class="art"><img class="float glow" src="assets/h10.webp" alt="墓碑立在地面上，地底下是安放棺木的墓穴，一位祭拜者站在旁邊"></div>
+      <div class="art shrine3d" id="shrine3d" data-depth="assets/shrine-depth.png"><img src="assets/shrine-gate.webp" alt="銀白拱形墓體：中央是有拱形碑框的墓碑與供桌，兩側立著蓮花燈柱、珍珠串與綠色樹形，背後是粉紫色光暈與一顆星芒"></div>
     </div>
     <nav class="chapnav" data-chapnav>
-      <a href="#" data-to="u1" class="on"><span class="mono">CH.01</span><b>未來訊號</b></a>
-      <a href="#" data-to="u2"><span class="mono">CH.02</span><b>歷史追溯</b></a>
-      <a href="#" data-to="u3"><span class="mono">CH.03</span><b>時代變遷</b></a>
-      <a href="#" data-to="u4"><span class="mono">CH.04</span><b>未來辨識</b></a>
+      <a href="#" data-to="u1" class="on"><span class="mono">CH.01</span><b>歷史追溯</b></a>
+      <a href="#" data-to="u2"><span class="mono">CH.02</span><b>時代變遷</b></a>
+      <a href="#" data-to="u3"><span class="mono">CH.03</span><b>未來辨識</b></a>
+      <a href="#" data-to="u4"><span class="mono">CH.04</span><b>帶走祝福</b></a>
     </nav>
 
+    <!-- 地下留痕：讀懂墓型（第一冊 2-2）→ 時代變遷 → 蓋一座自己的墓 → 紋樣成珠、擲筊、印收據。
+         CH.01／03 的互動在 tomb.js；CH.02 在 world.js 的 initUGEra；CH.04 在 charm.js -->
     <article class="chap" id="u1">
-      <div class="chap-h"><span class="n">01</span><h3>出土樣本 UT-01</h3><p>先看見未來的結果。這是什麼？先別急著知道。</p></div>
-      <div class="specimen">
-        <div class="spec-stage"><span class="ring"></span><span class="ring"></span><svg id="miniNest" viewBox="0 0 400 400" role="img" aria-label="未來樣本：像蟻巢的多層地下墓室，保存艙在通道間移動"></svg></div>
-        <div>
-          <span class="tag">SPECIMEN UT-01 · 2126 出土 · 深度 −14m</span>
-          <h3 class="serif" style="font-size:clamp(28px,3.4vw,42px);margin:16px 0 12px">一座會搬家的墓</h3>
-          <p class="lead">考古隊在地底發現一組像蟻巢的墓室。保存艙不在原位，它們沿著通道移動過，而且移動了很多次。</p>
-          <div class="row" style="margin-top:22px"><button class="btn" data-scan="ut01">深度掃描</button></div>
-          <div class="readout" id="ut01" style="margin-top:16px" aria-live="polite">等待掃描⋯</div>
-          <div class="ask">為什麼未來的人，不再讓亡者永遠待在同一個地方？</div>
-        </div>
-      </div>
+      <div class="chap-h"><span class="n">01</span><h3>歷史追溯：墓會說話</h3><p>臺灣各地的墓長得不一樣。看一座墓，讀得出它的時代、土地與信仰。</p></div>
+      <div class="tb-read" id="tbRead"></div>
+      <div class="ask">一座墓，屬於一個人，還是一整個家族？</div>
+      <!-- 墓型資料與插圖：第一冊 2-2 臺灣地方性墓型 p.15–30 -->
     </article>
 
     <article class="chap" id="u2">
-      <div class="chap-h"><span class="n">02</span><h3>歷史追溯</h3><p>回到過去。傳統墓葬的造型、材料、紋樣與空間配置，記錄了當時的地形、氣候、家族關係與信仰。</p></div>
-      <p class="mono" style="color:var(--acc-ink);margin-bottom:12px">A · 土葬：亡者被放進土地的四個步驟</p>
-      <div class="reel" id="reel">
-        <div class="reel-stage">
-          <img class="on glow" src="assets/h01.webp" alt="兩人在山坡上挖掘墓穴，穴邊架著梯子">
-          <img class="glow" src="assets/h02.webp" alt="兩人合力把棺木放進墓穴">
-          <img class="glow" src="assets/h03.webp" alt="棺木在穴中，一人在地面覆土">
-          <img class="glow" src="assets/h04.webp" alt="堆成的墳丘，前方圍著一圈石塊">
-        </div>
-        <div class="reel-steps">
-          <button class="on"><span class="mono">01</span><b>擇地掘穴</b><span>依地形與水土選定位置。</span></button>
-          <button><span class="mono">02</span><b>入棺下葬</b><span>亡者的位置從此確定。</span></button>
-          <button><span class="mono">03</span><b>覆土封穴</b><span>土層包覆，身體與土地相連。</span></button>
-          <button><span class="mono">04</span><b>起墳立界</b><span>堆成墳丘，界定這塊地屬於誰。</span></button>
-        </div>
-      </div>
-
-      <p class="mono" style="color:var(--acc-ink);margin:70px 0 12px">B · 室內葬：墓與屋的界線變模糊</p>
-      <div class="split">
-        <button class="relic" data-relic="h06"><img class="glow" src="assets/h06.webp" alt="室內葬平面圖：像房間一樣分隔的墓室"><span class="lbl"><b>平面</b>點擊鑑定</span></button>
-        <button class="relic" data-relic="h07"><img class="glow" src="assets/h07.webp" alt="室內葬剖面：長形屋頂下方設有收納遺骸的空間"><span class="lbl"><b>剖面</b>點擊鑑定</span></button>
-      </div>
-
-      <p class="mono" style="color:var(--acc-ink);margin:80px 0 12px">C · 複體葬：一室之中，不只一位亡者</p>
-      <div class="split">
-        <div>
-          <div class="xray" id="xray"><img class="glow" src="assets/h09.webp" alt="橫向墓室中，一側堆放著先人遺骨，另一側躺著完整的骨骸"><div class="lens"></div></div>
-          <p class="mono dim" style="margin-top:10px">移動游標（手機：按住拖曳）以 X 光透視墓室</p>
-        </div>
-        <div>
-          <p class="lead">先人的遺骨與新葬者共處一室。遺骨堆放的位置，透露輩分與家族關係；墓成為家族時間的累積。</p>
-          <button class="relic" data-relic="h08" style="margin-top:20px;width:min(240px,60%)"><img class="glow" src="assets/h08.webp" alt="直向墓室：上方是堆疊的遺骨，下方是一具完整骨骸"><span class="lbl"><b>直向墓室</b>點擊鑑定</span></button>
-        </div>
-      </div>
-      <p class="wip">本章說明文字為示意，依組員研究稿修正並補出處</p>
+      <div class="chap-h"><span class="n">02</span><h3>時代變遷：土地變了</h3><p>材料換了，紋樣刻上了，而今天，土地本身開始不穩定。</p></div>
+      <div class="ug-scrub" id="ugEra"></div>
+      <div class="ask">如果土地不再穩定，墓還需要固定在原地嗎？</div>
     </article>
 
     <article class="chap" id="u3">
-      <div class="chap-h"><span class="n">03</span><h3>時代變遷</h3><p>墓從地下走到地上，材料從土石走到磚與灰泥，紋樣把對子孫的期望刻進墓體。而今天，土地本身開始不穩定。</p></div>
-      <p class="mono" style="color:var(--acc-ink);margin-bottom:12px">A · 從地下墓穴到地上化墓體</p>
-      <div class="split">
-        <div class="hot" id="hot"><img class="glow" src="assets/h10.webp" alt="地上墓碑與地下墓穴的剖面"></div>
-        <div class="glass card pinnote" id="pinNote"><span class="mono">點圖上的光點</span><h4>一座墓，上下兩個世界</h4><p>地面上的部分給生者祭拜，地面下的部分留給亡者。點光點看每個部位。</p></div>
-      </div>
-
-      <p class="mono" style="color:var(--acc-ink);margin:80px 0 12px">B · 材料、營造與裝飾：點任一件鑑定</p>
-      <div class="grid3">
-        <button class="relic" data-relic="h11"><img class="glow" src="assets/h11.webp" alt="石塊與石材方柱"><span class="lbl"><b>石材</b></span></button>
-        <button class="relic" data-relic="h12"><img class="glow" src="assets/h12.webp" alt="砌成牆面的紅磚"><span class="lbl"><b>磚</b></span></button>
-        <button class="relic" data-relic="h13"><img class="glow" src="assets/h13.webp" alt="石塊、灰泥與抹刀"><span class="lbl"><b>灰泥與工具</b></span></button>
-        <button class="relic" data-relic="h14a"><img class="glow" src="assets/h14a.webp" alt="藍底粉花的花磚" style="max-width:62%"><span class="lbl"><b>花磚・花葉</b></span></button>
-        <button class="relic" data-relic="h14b"><img class="glow" src="assets/h14b.webp" alt="綠框幾何紋花磚" style="max-width:62%"><span class="lbl"><b>花磚・幾何</b></span></button>
-        <button class="relic" data-relic="h15"><img class="glow" src="assets/h15.webp" alt="松、竹、葫蘆與毛筆紋樣"><span class="lbl"><b>吉祥紋樣</b></span></button>
-      </div>
-
-      <p class="mono" style="color:var(--acc-ink);margin:80px 0 12px">C · 今天正在發生的事</p>
-      <div class="split">
-        <div>
-          <p class="lead">許多具有地方文化與營造工藝價值的墓區，正面臨遷葬或清理。同時，土地本身也在改變。</p>
-          <div class="chips" style="margin-top:20px"><span class="chip">都市發展與土地使用改變</span><span class="chip">公墓遷葬與清理</span><span class="chip">殯葬轉向火化與納骨</span><span class="chip">極端降雨更頻繁</span><span class="chip">淹水風險增加</span><span class="chip">地下水位與土壤環境變化</span></div>
-        </div>
-        <div class="ask" style="margin:0">傳統墓葬會選一塊地，把亡者安置在固定位置。<br>如果土地環境不再穩定，墓還需要永遠固定在同一個位置嗎？</div>
-      </div>
+      <div class="chap-h"><span class="n">03</span><h3>未來辨識：蓋一座你的墓</h3><p>選墓型、刻紋樣，再把它放進一百年後。</p></div>
+      <div class="tb-build" id="tomb"></div>
+      <div class="ask">「永久安息」是一個位置，還是一種照顧？</div>
+      <!-- 研究中：參考的螞蟻種類、巢穴結構、地下移動機制與未來情境仍待確認；「一百年後」三個情境為草案 -->
     </article>
 
+    <!-- CH.04 帶走祝福：祝福串飾（周邊）。紋樣成珠＋擲筊＋收據，互動在 charm.js；紋樣意義依組員整理，出處待補 -->
     <article class="chap" id="u4">
-      <div class="chap-h"><span class="n">04</span><h3>未來辨識：可遷移式地下墓葬</h3><p>回到 UT-01。借用螞蟻因應環境搬移巢中個體的行為，在地下建立多層墓室；偵測到淹水風險時，保存艙沿通道移到相對安全的墓室。</p></div>
-      <div class="glass lab" id="lab"></div>
-      <div class="grid4" style="margin-top:18px">
-        <div class="glass card"><span class="mono">Structure</span><h4>多層墓室</h4><p>不同深度的保存空間，以地下通道相連。</p></div>
-        <div class="glass card"><span class="mono">Capsule</span><h4>獨立保存艙</h4><p>每位亡者一艙，可單獨移動。</p></div>
-        <div class="glass card"><span class="mono">Sensing</span><h4>環境感測</h4><p>偵測雨水滲入與地下水位。</p></div>
-        <div class="glass card"><span class="mono">Underground</span><h4>全在地下</h4><p>保存、通道與運作系統都在地下，不做成地面建築。</p></div>
-      </div>
-      <p class="mono" style="color:var(--acc-ink);margin:60px 0 0">反向解讀：從這座墓，倒著讀回今天（依序點開）</p>
-      <div class="chain" data-chain>
-        <button><span class="mono">Future 未來</span><b class="serif">會搬家的墓</b><p>亡者的保存艙不再有永久座標，而是跟著土地的狀態移動。</p></button>
-        <button><span class="mono">Shift 轉變</span><b class="serif">安息處可以移動</b><p>「永久安息」從一個固定位置，變成一種持續的照顧。</p></button>
-        <button><span class="mono">Pressure 壓力</span><b class="serif">土地不再穩定</b><p>極端降雨、淹水風險、地下水位與土壤環境改變。</p></button>
-        <button><span class="mono">Today 今天</span><b class="serif">氣候變遷</b><p>我們正在面對的氣候與土地問題，被刻進了未來的墓。</p></button>
-      </div>
-      <p class="wip">研究中：參考的螞蟻種類、巢穴結構、地下移動機制與未來情境仍待確認</p>
+      <div class="chap-h"><span class="n">04</span><h3>帶走祝福：祝福串飾</h3><p>墓會搬家，祝福帶得走。</p></div>
+      <div class="charm" id="charm"></div>
     </article>
     <nav class="next" aria-label="接下來去哪">
       <a class="glass" href="#translation"><span class="mono" style="color:var(--sky)">Next Island 02</span><b>身體轉譯</b><span>身體如何轉變成另一種物質。</span></a>
-      <a class="glass" href="#atlas"><span class="mono dim">Back</span><b>回到星圖</b><span>選另一座島，或前往擇終殿。</span></a>
+      <a class="glass" href="#atlas"><span class="mono dim">Back</span><b>回到「境」</b><span>選另一座島，或前往擇終殿。</span></a>
     </nav>
   </div>
 </section>
@@ -202,7 +154,7 @@
   <div class="wrap">
     <div class="realm-hero">
       <div>
-        <p class="mono kicker">Island 02 · 轉化 Transform</p>
+        <p class="mono kicker"><span>第二座島</span><span>轉化</span></p>
         <h2>身體<span class="holo-text">轉譯</span></h2>
         <p class="en">BODY TRANSLATION</p>
         <p class="core">人類如何處理身體的變化，<br>而這些選擇又反映什麼樣的價值觀。</p>
@@ -279,7 +231,7 @@
     </article>
     <nav class="next">
       <a class="glass" href="#symbiosis"><span class="mono" style="color:var(--mint)">Next Island 03</span><b>回歸共生</b><span>轉化之後，如何回到自然。</span></a>
-      <a class="glass" href="#atlas"><span class="mono dim">Back</span><b>回到星圖</b><span>選另一座島，或前往擇終殿。</span></a>
+      <a class="glass" href="#atlas"><span class="mono dim">Back</span><b>回到「境」</b><span>選另一座島，或前往擇終殿。</span></a>
     </nav>
   </div>
 </section>
@@ -289,7 +241,7 @@
   <div class="wrap">
     <div class="realm-hero">
       <div>
-        <p class="mono kicker">Island 03 · 回歸 Return</p>
+        <p class="mono kicker"><span>第三座島</span><span>回歸</span></p>
         <h2>回歸<span class="holo-text">共生</span></h2>
         <p class="en">RETURN TO SYMBIOSIS</p>
         <p class="core">死亡是否不只是生命的結束，<br>也可能成為重新參與自然循環的方式。</p>
@@ -365,7 +317,7 @@
     </article>
     <nav class="next">
       <a class="glass" href="#beyond"><span class="mono" style="color:var(--royal)">Next Island 04</span><b>異域續存</b><span>當紀念不再受地理限制。</span></a>
-      <a class="glass" href="#atlas"><span class="mono dim">Back</span><b>回到星圖</b><span>選另一座島，或前往擇終殿。</span></a>
+      <a class="glass" href="#atlas"><span class="mono dim">Back</span><b>回到「境」</b><span>選另一座島，或前往擇終殿。</span></a>
     </nav>
   </div>
 </section>
@@ -375,7 +327,7 @@
   <div class="wrap">
     <div class="realm-hero">
       <div>
-        <p class="mono kicker">Island 04 · 移轉 Transfer</p>
+        <p class="mono kicker"><span>第四座島</span><span>移轉</span></p>
         <h2>異域<span class="holo-text">續存</span></h2>
         <p class="en">EXISTENCE BEYOND</p>
         <p class="core">當紀念與存在的場所開始改變，<br>人類對死亡的理解是否也會跟著改變。</p>
@@ -521,8 +473,23 @@
 
 <aside class="drawer glass" id="drawer" aria-live="polite" aria-label="鑑定結果"></aside>
 
+<!-- 相機小預覽（首頁：手掌進入；星圖：手勢控制） -->
+<div class="palm-cam" id="palmCam" hidden>
+  <video playsinline muted></video><canvas aria-hidden="true"></canvas>
+  <span class="pc-st" aria-live="polite"></span>
+  <button class="pc-x" type="button" aria-label="關閉相機">×</button>
+</div>
 <script src="gen.js"></script>
 <script src="world.js"></script>
 <script src="fx.js"></script>
 <script src="stage.js"></script>
 <script src="holo.js"></script>
+<script src="ripple.js"></script>
+<script src="tomb.js"></script>
+<script src="qr.js"></script>
+<script src="charm.js"></script>
+<script src="dig.js"></script>
+<script type="module" src="shrine3d.js"></script>
+<script src="mine.js"></script>
+<script type="module" src="palm.js"></script>
+</body></html>

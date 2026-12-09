@@ -10,63 +10,21 @@ const setV=(x,y)=>{ veil.style.setProperty('--vx',x+'px'); veil.style.setPropert
 /* ================= 開場主視覺 ================= */
 const shrine=$('#shrine');
 if(shrine){
-  // 曼陀羅：三圈旋轉的經輪＋八瓣
-  const m=$('.sh-mandala',shrine);
-  const petals=Array.from({length:8},(_,i)=>`<path transform="rotate(${i*45})" d="M0 -30 C 14 -44, 12 -62, 0 -72 C -12 -62, -14 -44, 0 -30 Z" stroke-width="1"/>`).join('');
-  const ticks=Array.from({length:72},(_,i)=>`<path transform="rotate(${i*5})" d="M0 -88 L0 ${i%6?-85:-80}" stroke-width="1"/>`).join('');
-  const words='留存轉化回歸移轉'.split('').map((g,i)=>`<text transform="rotate(${i*45+22.5}) translate(0 -77)">${g}</text>`).join('');
-  m.innerHTML=`<g class="r1"><circle r="90" stroke-width="1.2"/>${ticks}</g><g class="r2"><circle r="80" stroke-width=".8" stroke-dasharray="2 5"/>${words}</g><g class="r3">${petals}<circle r="30" stroke-width="1"/></g>`;
-
-  // 環繞光粒：前後兩層 canvas，有遠近
-  const cb=$('.sh-back',shrine), cf=$('.sh-front',shrine), xb=cb.getContext('2d'), xf=cf.getContext('2d');
-  let W=0,H=0; const DPR=Math.min(2,devicePixelRatio||1);
-  const size=()=>{ const r=cb.getBoundingClientRect(); W=r.width; H=r.height; [cb,cf].forEach(c=>{c.width=W*DPR;c.height=H*DPR;}); [xb,xf].forEach(x=>x.setTransform(DPR,0,0,DPR,0,0)); };
-  size(); addEventListener('resize',size);
-  const COLS=['255,159,216','159,212,255','159,240,194','217,199,255','255,226,154'];
-  const ORB=Array.from({length:26},(_,i)=>({a:i/26*TAU,ring:i%3,s:.6+Math.random()*.8,c:COLS[i%5]}));
-  let SP=[]; let boost=0, petal=0;
-  const spark=(n,burst)=>{ for(let i=0;i<n;i++) SP.push({x:.5+(Math.random()-.5)*(burst?.16:.4),y:burst?.5:.86,vx:(Math.random()-.5)*(burst?.012:.0012),vy:-(burst?.004+Math.random()*.012:.0015+Math.random()*.002),l:1,r:1+Math.random()*2.6,c:COLS[(Math.random()*5)|0]}); };
-  const dot=(x,c,X,Y,R,al)=>{ const g=x.createRadialGradient(X,Y,0,X,Y,R*3); g.addColorStop(0,`rgba(255,255,255,${al})`); g.addColorStop(.3,`rgba(${c},${al*.8})`); g.addColorStop(1,`rgba(${c},0)`); x.fillStyle=g; x.beginPath(); x.arc(X,Y,R*3,0,TAU); x.fill(); };
-  let last=performance.now();
-  function frame(t){
-    const dt=Math.min(50,t-last); last=t;
-    if(!$('#gate').hidden && W){
-      xb.clearRect(0,0,W,H); xf.clearRect(0,0,W,H); boost*=.96;
-      ORB.forEach(o=>{ o.a+=dt*.00022*(1+o.ring*.35)*(1+boost*4)*(o.ring===1?-1:1);
-        const rx=W*(.24+o.ring*.07), ry=H*(.05+o.ring*.018), cy=H*(.5+o.ring*.06-.05);
-        const X=W/2+Math.cos(o.a)*rx, Y=cy+Math.sin(o.a)*ry+Math.sin(o.a*3+t*.001)*4, z=Math.sin(o.a);
-        dot(z>0?xf:xb,o.c,X,Y,(2+z*1.2)*o.s*(1+boost),.55+.4*z); });
-      if(!RM && Math.random()<.35+boost) spark(1);
-      SP=SP.filter(p=>(p.l-=dt*.00035)>0);
-      SP.forEach(p=>{ p.x+=p.vx*dt*.06; p.y+=p.vy*dt*.06; p.vx*=.995; dot(p.vy<-.006?xf:xb,p.c,p.x*W,p.y*H,p.r,p.l*.9); });
-    }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-
   // 滑鼠／陀螺儀：神龕立體傾斜
   addEventListener('pointermove',e=>{ if($('#gate').hidden||RM) return; const x=e.clientX/innerWidth-.5, y=e.clientY/innerHeight-.5;
-    shrine.style.transform=`rotateY(${x*14}deg) rotateX(${-y*10}deg)`; $('.sh-mandala',shrine).style.translate=`${-x*18}px ${-y*12}px`; });
+    shrine.style.transform=`rotateY(${x*14}deg) rotateX(${-y*10}deg)`; });
 
-  // 蓮花每折一瓣：主視覺閃光、光粒加速；八瓣全開：升起
-  const lotus=$('#lotus');
-  lotus&&lotus.addEventListener('click',()=>{ petal=Math.min(8,petal+1); boost=Math.min(1.2,boost+.5); spark(18,true);
-    shrine.classList.remove('pulse'); void shrine.offsetWidth; shrine.classList.add('pulse'); clearTimeout(shrine._pt); shrine._pt=setTimeout(()=>shrine.classList.remove('pulse'),800);
-    if(!RM){ const w=document.createElement('i'); w.className='sh-wave'; w.style.setProperty('--wc',`rgb(${COLS[petal%5]})`); shrine.appendChild(w); setTimeout(()=>w.remove(),1500); }
-    const r=lotus.getBoundingClientRect(); setV(r.left+r.width/2,r.top+r.height/2);
-    if(petal===8){ $('#gate').classList.add('ascend'); spark(60,true); boost=2; } });
-  addEventListener('hashchange',()=>{ if(location.hash==='#gate'||!location.hash){ $('#gate').classList.remove('ascend'); petal=0; } });
 }
 
 /* ================= 標語：輪播＋解碼字效 ================= */
-const TG=[['但你的選擇，還在','線上','。'],['一百年後，有人會','挖到你','。'],['你想被','怎麼記得','？'],['告別，才剛剛','上線','。']];
-const GLY='留轉歸移存化生遷墓祭香燈魂骨蓮光';
+const TG=[['But your choices are still ','online','.'],['A hundred years from now, someone will ','dig you up','.'],['How do you want to be ','remembered','?'],['Your farewell has only just ','gone live','.']];
+const GLY='ABCDEFGHJKLMNOPRSTUVWXYZ0123456789#/*+';
 const tgEl=$('#tgLine'); let tgI=0;
 function tgShow(k){ if(!tgEl) return; const [a,em,b]=TG[k], full=a+em+b; const N=full.length; let f=0;
   const paint=n=>{ let h=''; for(let i=0;i<N;i++){ const ch=i<n?full[i]:(i<n+6?GLY[(Math.random()*GLY.length)|0]:''); const inEm=i>=a.length&&i<a.length+em.length;
       h+=(inEm?'<em>':'')+(i>=n&&ch?`<span class="tg-x">${ch}</span>`:ch)+(inEm?'</em>':''); } tgEl.innerHTML=h.replace(/<\/em><em>/g,''); };
   if(RM){ tgEl.innerHTML=`${a}<em>${em}</em>${b}`; return; }
-  const tick=()=>{ f++; paint(Math.floor(f/2)); if(Math.floor(f/2)<N) requestAnimationFrame(tick); else tgEl.innerHTML=`${a}<em>${em}</em>${b}`; }; tick(); }
+  const tick=()=>{ f++; paint(f); if(f<N) requestAnimationFrame(tick); else tgEl.innerHTML=`${a}<em>${em}</em>${b}`; }; tick(); }
 if(tgEl){ setTimeout(()=>tgShow(0),500); setInterval(()=>{ if($('#gate').hidden||document.hidden) return; tgI=(tgI+1)%TG.length; tgShow(tgI); },4600); }
 
 /* 章節頁籤：黏在頂端時才出現背後柔霧 */
@@ -106,7 +64,7 @@ addEventListener('keydown',e=>{ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) r
 // 手機：左右滑動
 let tx=null,ty=0,tt=0,tOk=true;
 addEventListener('touchstart',e=>{ const t=e.touches[0]; tx=t.clientX; ty=t.clientY; tt=performance.now();
-  tOk=!e.target.closest('canvas,input,textarea,.lab,#xray,#hot,.map,.reel,.dock,#beacon,#chry,#gallLab,.chat'); },{passive:true});
+  tOk=!e.target.closest('#intro,canvas,input,textarea,.lab,#xray,#hot,.map,.reel,.ug-rail,.ug-probe,.dock,#beacon,#chry,#gallLab,.chat'); },{passive:true});
 addEventListener('touchend',e=>{ if(tx===null||!tOk) return; const t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty;
   if(Math.abs(dx)>90&&Math.abs(dy)<60&&performance.now()-tt<650) step(dx<0?1:-1,t.clientX,t.clientY); tx=null; },{passive:true});
 
@@ -119,7 +77,13 @@ const HOW={
   xray:['#xray','移動','把滑鼠移到照片上來回移動（手機用手指拖），透鏡會看見墓室內部；移動一段距離就算完成'],
   pin:['#hot','點光點','點照片上的數字光點 1～5，每點一個右邊會出現說明；5 個都點過就算完成'],
   chip:['.chip','點亮','點下面每一個標籤，讓它亮起來；全部亮起就算完成',1],
-  move:['#lab','按按鈕','按實驗台的「模擬暴雨」或「地下水上升」，看保存艙自己搬到安全的墓室，搬過一次就算完成'],
+  move:['#lab','拉桿','把「降雨強度」往右拉，或按「模擬暴雨」，看保存艙自己搬到安全的墓室，搬過一次就算完成'],
+  probe:['#ugProbe .ug-hold','按住','按住「掃描」不放，掃描線會一層層往地底推進；掃到最底（−14m）就完成'],
+  life:['#ugLife .ug-rail','拖曳','把時間軸從左拖到最右邊（或點最後一格），看完一座墓的一生就完成'],
+  era:['#ugEra .ug-rail','拖曳','把年代拉桿拖到最右邊的「今天」就完成'],
+  type:['#tbRead .tb-types','點墓型','點任一種墓型看它說了什麼；讀過 3 種就算完成'],
+  tomb:['#tomb','蓋墓','選一種墓型，把紋樣放到模型上，再選一百年後的情境，就算蓋好'],
+  charm:['#charm','擲筊','把紋樣變成珠子、擲筊，印出收據就算完成'],
   card:['.card.code','翻卡片','點每一張卡片，翻開背面的機制說明；全部翻開就算完成',1],
   chain:['[data-chain]','依序點','從最左邊第一格開始往右點，點到最後一格就完成反向解讀'],
   mode:['#modes','切換','點火、水、天三個按鈕，三種轉化都試過就算完成'],
@@ -165,4 +129,63 @@ function coach(id){ if(!REALMS[id]) return; let seen={}; try{ seen=JSON.parse(lo
   addEventListener('keydown',function k(e){ if(e.key==='Escape'){ close(); removeEventListener('keydown',k); } }); $('.btn',c).focus(); }
 addEventListener('hashchange',()=>setTimeout(()=>coach((location.hash||'').slice(1)),900));
 coach((location.hash||'').slice(1));
+
+/* ================= 入境：長按進入下一頁 ================= */
+const hb=document.getElementById('holdBtn');
+if(hb){
+  const root=document.documentElement, lb=document.getElementById('holdLb'), sub=document.getElementById('holdSub'), idleLb=document.getElementById('holdIdle'), HOLD=2200;
+  const label=(a,b)=>{ if(b==='KEEP HOLDING'){ idleLb.textContent=b; return; } lb.textContent=a; sub.textContent=b; }, idle=()=>{ idleLb.textContent='HOLD TO ENTER'; };
+  let p=0, on=false, raf=0, last=0, done=false, lbT=0, buzzT=0;
+  const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;   // 前後慢、中間快，拉近感比較自然
+  // 震動：幅度隨進度指數成長（一開始幾乎感覺不到，最後很劇烈）
+  const shake=v=>{ if(RM||v<=0){ root.style.setProperty('--shx','0px'); root.style.setProperty('--shy','0px'); root.style.setProperty('--shr','0deg'); return; }
+    const a=Math.pow(v,2.4)*26+v*1.2, r=Math.pow(v,3)*2.2, j=()=>Math.random()*2-1;
+    root.style.setProperty('--shx',(j()*a).toFixed(2)+'px'); root.style.setProperty('--shy',(j()*a).toFixed(2)+'px'); root.style.setProperty('--shr',(j()*r).toFixed(2)+'deg'); };
+  const set=v=>{ p=v; const e=ease(v); root.style.setProperty('--ghp',e.toFixed(3)); root.classList.toggle('gh-live',v>0.001&&!done); root.style.setProperty('--ghw',(Math.pow(v,3.2)*.75).toFixed(3));
+    shake(on?v:v*.4);
+    if(on) label(String(Math.round(v*100)).padStart(3,'0'),'ENTERING'); };
+  const tick=t=>{ const dt=last?Math.min(250,t-last):16; last=t;   // 用真實經過時間計算，畫面慢時進度也不會卡住
+    set(Math.max(0,Math.min(1,p+(on?dt/HOLD:-dt/500))));
+    if(on && navigator.vibrate && t-buzzT>140){ buzzT=t; try{ navigator.vibrate(Math.round(6+p*45)); }catch(e){} }   // 手機：越按越強的震動回饋
+    if(p>=1){ finish(); return; }
+    if(on||p>0) raf=requestAnimationFrame(tick); else { raf=0; last=0; shake(0); } };
+  const loop=()=>{ if(!raf){ last=0; raf=requestAnimationFrame(tick); } };
+  const start=e=>{ if(done) return; if(e&&e.button>0) return; e&&e.preventDefault();
+    // 鎖定這次按壓：畫面震動、放大時按鈕會移開游標，不鎖定的話瀏覽器會判定「離開按鈕」而中斷
+    if(e&&e.pointerId!=null){ try{ hb.setPointerCapture(e.pointerId); }catch(err){} }
+    clearTimeout(lbT); idle(); on=true; root.classList.add('gh-on','gh-live'); loop(); };
+  const stop=()=>{ if(!on) return; on=false; root.classList.remove('gh-on');
+    if(!done){ if(p>0.02) label('HOLD','KEEP HOLDING'); clearTimeout(lbT); lbT=setTimeout(()=>{ if(!on) idle(); },1500); } loop(); };
+  function finish(){ done=true; on=false; cancelAnimationFrame(raf); raf=0; shake(0); root.classList.remove('gh-on'); root.classList.add('gh-done');
+    try{ navigator.vibrate&&navigator.vibrate(120); }catch(e){}
+    const r=hb.getBoundingClientRect(); setV(r.left+r.width/2,r.top+r.height/2);
+    setTimeout(()=>{ location.hash='atlas'; },RM?0:650); }
+  hb.addEventListener('pointerdown',start);
+  addEventListener('pointerup',stop); addEventListener('pointercancel',stop); hb.addEventListener('lostpointercapture',stop);
+  hb.addEventListener('contextmenu',e=>e.preventDefault());
+  // 鍵盤：按住 Enter／空白鍵
+  hb.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&!e.repeat){ e.preventDefault(); start(); } });
+  hb.addEventListener('keyup',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stop(); } });
+  hb.addEventListener('blur',stop);
+  // 給手掌偵測（palm.js）用：偵測到張開的手掌＝按住，手放下＝放開
+  window.gbHold={ start:()=>start(), stop:()=>stop(), get active(){ return on; }, get done(){ return done; } };
+  // 回到首頁時重置
+  new MutationObserver(()=>{ if(!document.getElementById('gate').hidden){ done=false; root.classList.remove('gh-done','gh-on','gh-live'); set(0); idle(); }
+      else { root.classList.remove('gh-on'); root.style.setProperty('--ghp','0'); root.style.setProperty('--ghw','0'); shake(0); } })
+    .observe(document.getElementById('gate'),{attributes:true,attributeFilter:['hidden']});
+  // 保險：轉場還沒完成就又回到首頁時，也要重置
+  addEventListener('hashchange',()=>setTimeout(()=>{ const h=location.hash; if(done && (!h||h==='#gate') && !document.getElementById('gate').hidden){
+    done=false; root.classList.remove('gh-done','gh-on','gh-live'); set(0); idle(); } },500));
+}
+
+/* ================= 入境：背景影片只在首頁播放 ================= */
+const gv=document.getElementById('gateVideo');
+if(gv){
+  const show=()=>gv.classList.add('ready');
+  gv.addEventListener('playing',show); if(gv.readyState>=3) show();
+  const sync=()=>{ const onGate=!document.getElementById('gate').hidden && !document.hidden;
+    if(onGate){ const p=gv.play(); p&&p.catch(()=>{}); } else gv.pause(); };
+  new MutationObserver(sync).observe(document.getElementById('gate'),{attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',sync); sync();
+}
 })();

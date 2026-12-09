@@ -1,0 +1,77 @@
+/* GOOD拜 · 地下留痕 墓型（tomb.js）— 白底、灰線、Space Mono；彩色只留給插圖與珠子 */
+#underground{--tb-g:#717071;--tb-g2:#5c5b5d;--tb-g3:#9b9a9c;--tb-g4:#b5b4b6;--tb-l:rgba(113,112,113,.22);--tb-soft:#f7f7f8;
+  --tb-holo:linear-gradient(90deg,#ff9fd8,#b8a6ff 35%,#9fd4ff 65%,#9ff0c2)}
+.tb-k{font-family:var(--f-unify,"Space Mono",monospace);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--tb-g3)}
+.tb-tbd{font-size:9.5px;letter-spacing:.12em;color:var(--tb-g4);border-bottom:1px dashed var(--tb-g4);margin-left:6px}
+.tb-in{animation:tbIn .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes tbIn{from{opacity:0;translate:0 12px}}
+
+/* CH.01 */
+.tb-read3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--tb-g);margin-bottom:40px}
+.tb-read3 div{padding:14px 22px 0 0}
+.tb-read3 b{display:block;font-weight:500;font-size:15px;letter-spacing:.2em;color:var(--tb-g2);margin:4px 0 4px}
+.tb-read3 p{margin:0;font-size:12px;line-height:1.8;color:var(--tb-g)}
+.tb-types{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.tb-type{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.tb-type .im{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--tb-soft)}
+.tb-type img{width:100%;height:100%;object-fit:cover;object-position:center 45%;filter:grayscale(1);opacity:.6;transition:filter .5s,opacity .5s,transform .8s}
+.tb-type:hover img,.tb-type.seen img{opacity:.9}
+.tb-type[aria-pressed="true"] img{filter:none;opacity:1;transform:scale(1.04)}
+.tb-type .t{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--tb-l)}
+.tb-type .t b{display:block;font-weight:400;font-size:12.5px;color:var(--tb-g2)}
+.tb-type[aria-pressed="true"] .t{border-top-color:var(--tb-g)}
+.tb-detail{display:grid;grid-template-columns:1.45fr 1fr;gap:34px;margin-top:36px;align-items:end}
+.tb-detail[hidden]{display:none}
+.tb-detail img{display:block;width:100%}
+.tb-detail h4{margin:8px 0 10px;font-weight:500;font-size:20px;letter-spacing:.16em;color:var(--tb-g2)}
+.tb-detail .say{margin:0 0 18px;font-size:13px;line-height:1.8}
+.tb-detail dl{margin:0;border-top:1px solid var(--tb-l)}
+.tb-detail dl div{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--tb-l);font-size:11.5px}
+.tb-detail dt{font-size:9.5px;letter-spacing:.22em;color:var(--tb-g3);padding-top:2px}
+.tb-detail dd{margin:0}
+.tb-use{margin-top:18px;background:none;border:0;padding:4px 0;font:inherit;font-size:11px;letter-spacing:.16em;color:var(--tb-g2);border-bottom:1px solid var(--tb-g);cursor:pointer}
+
+/* CH.03 */
+.tb-blk{margin-bottom:46px}
+.tb-h{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font-size:14px;letter-spacing:.16em;color:var(--tb-g2)}
+.tb-h em{font-style:normal;font-size:11px;letter-spacing:.04em;color:var(--tb-g3)}
+.tb-mini{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tb-m{background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tb-m img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;filter:grayscale(1);opacity:.5;transition:filter .4s,opacity .4s}
+.tb-m span{display:block;margin-top:6px;padding-top:6px;border-top:1px solid var(--tb-l);font-size:11.5px;color:var(--tb-g3)}
+.tb-m:hover img{opacity:.85}
+.tb-m[aria-pressed="true"] img{filter:none;opacity:1}
+.tb-m[aria-pressed="true"] span{color:var(--tb-g2);border-top-color:var(--tb-g)}
+.tb-pats{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--tb-l);border-left:1px solid var(--tb-l)}
+.tb-pat{position:relative;background:none;border:0;border-right:1px solid var(--tb-l);border-bottom:1px solid var(--tb-l);padding:16px 12px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:background .25s}
+.tb-pat:hover{background:#fcfcfd}
+.tb-pat .ic{display:block;width:38px;height:38px;margin-bottom:12px}
+.tb-pat .ic img,.tb-pat .ic svg{width:100%;height:100%;object-fit:contain;display:block}
+.tb-pat .ic svg{color:var(--tb-g4);transition:color .25s}
+.tb-pat b{display:block;font-weight:400;font-size:12.5px;color:var(--tb-g2)}
+.tb-pat .w{font-size:9.5px;letter-spacing:.14em;color:var(--tb-g3)}
+.tb-pat .dot,.tb-legend i{position:absolute;top:12px;right:12px;width:5px;height:5px;border-radius:50%;background:var(--tb-holo)}
+.tb-pat .no{position:absolute;top:9px;right:10px;font-size:9.5px;color:var(--tb-g2)}
+.tb-pat[aria-pressed="true"]{background:var(--tb-soft)}
+.tb-pat[aria-pressed="true"] .ic svg{color:var(--tb-g2)}
+.tb-legend{display:flex;gap:18px;margin-top:12px}
+.tb-legend span{display:flex;align-items:center;gap:6px}
+.tb-legend i{position:static}
+.tb-note{margin:18px 0 0;min-height:40px;font-size:12px;line-height:1.8;border-left:1px solid var(--tb-g);padding-left:14px}
+.tb-note b{font-weight:500;color:var(--tb-g2);margin-right:10px}
+.tb-futs{list-style:none;margin:0;padding:0;border-top:1px solid var(--tb-l)}
+.tb-opt{display:grid;grid-template-columns:28px 120px 1fr;gap:12px;width:100%;align-items:baseline;background:none;border:0;border-bottom:1px solid var(--tb-l);padding:15px 6px;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:background .25s,padding .3s}
+.tb-opt b{font-weight:400;font-size:13.5px;color:var(--tb-g2)}
+.tb-opt span:last-child{font-size:12px;color:var(--tb-g3)}
+.tb-opt:hover{background:#fcfcfd}
+.tb-opt[aria-pressed="true"]{background:var(--tb-soft);padding-left:14px}
+.tb-opt[aria-pressed="true"] span:last-child{color:var(--tb-g)}
+#underground #lab{margin:-20px 0 46px}
+.tb-done{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding:20px 0;border-top:1px solid var(--tb-g);border-bottom:1px solid var(--tb-l)}
+.tb-done[hidden]{display:none}
+.tb-done p{margin:0}
+.tb-done b{display:block;font-weight:400;font-size:13px;color:var(--tb-g2);margin-top:2px}
+
+@media (max-width:820px){.tb-types,.tb-mini{grid-template-columns:repeat(3,1fr)}.tb-pats{grid-template-columns:repeat(3,1fr)}.tb-detail{grid-template-columns:1fr}}
+@media (max-width:520px){.tb-types,.tb-mini{grid-template-columns:repeat(2,1fr)}.tb-read3{grid-template-columns:1fr}.tb-opt{grid-template-columns:24px 1fr}.tb-opt span:last-child{grid-column:2}}
+@media (prefers-reduced-motion:reduce){.tb-in{animation:none}}

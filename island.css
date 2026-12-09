@@ -1,0 +1,92 @@
+/* GOOD拜 · 島內章節（先做地下留痕）：短卡片＋一個互動＋提問。白底、灰線、Space Mono；插圖是唯一的彩色 */
+.ug-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(113,112,113,.35);margin:0 0 44px}
+.ug-card{padding:18px 22px 20px 0;border-right:1px solid rgba(113,112,113,.18);color:#717071}
+.ug-card+.ug-card{padding-left:22px}
+.ug-card:last-child{border-right:0}
+.ug-card .mono{display:block;font-family:var(--f-unify);font-size:9.5px;letter-spacing:.18em;opacity:.75;margin-bottom:10px}
+.ug-card b{display:block;font-size:17px;font-weight:600;letter-spacing:.06em;margin-bottom:6px;color:#5e5d5f}
+.ug-card p{font-size:13.5px;line-height:1.8;margin:0}
+@media (max-width:760px){ .ug-cards{grid-template-columns:1fr} .ug-card,.ug-card+.ug-card{padding:16px 0;border-right:0;border-bottom:1px solid rgba(113,112,113,.18)} }
+
+.ug-k{font-family:var(--f-unify);font-size:10px;letter-spacing:.18em;color:#717071;opacity:.8}
+.ug-t{font-family:var(--f-unify,"Space Mono",monospace);font-size:12px;letter-spacing:.12em;fill:#717071}
+
+/* CH.01 按住掃描 */
+.ug-probe-in{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:36px;align-items:start}
+.ug-probe-view svg{display:block;width:100%;height:auto}
+.ug-probe-side .ug-hold{margin:0 0 26px}
+.ug-notes{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid rgba(113,112,113,.25);counter-reset:n}
+.ug-notes li{padding:11px 0;border-bottom:1px solid rgba(113,112,113,.18);font-size:13.5px;line-height:1.7;color:#717071;opacity:.18;filter:blur(2px);transition:opacity .6s,filter .6s}
+.ug-notes li.on{opacity:1;filter:none}
+.ug-notes li .mono{display:inline-block;min-width:4.2em;font-family:var(--f-unify);font-size:10.5px;letter-spacing:.1em}
+.ug-hold{--p:0;position:relative;display:grid;place-content:center;justify-items:center;gap:3px;width:132px;height:132px;padding:0;border:0;border-radius:50%;
+  background:radial-gradient(circle,#fff 58%,rgba(255,255,255,0) 72%);color:#717071;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
+  scale:calc(1 + var(--p) * .04)}
+.ug-hold svg{position:absolute;inset:0;rotate:-90deg;width:100%;height:100%}
+.ug-hold svg circle{fill:none}.ug-hold .t{stroke:rgba(113,112,113,.3);stroke-width:1}
+.ug-hold .p{stroke:#717071;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p));stroke-linecap:round}
+.ug-hold b{font-size:14px;letter-spacing:.2em;padding-left:.2em;font-weight:600}
+.ug-hold small{font-size:8.5px;letter-spacing:.2em;opacity:.7}
+.ug-hold.on{box-shadow:0 0 34px 8px rgba(255,255,255,.95)}
+.ug-hold.done{background:#717071;color:#fff}
+.ug-hold.done .t{stroke:transparent}
+@media (max-width:860px){ .ug-probe-in{grid-template-columns:1fr} .ug-hold{margin:0 auto} }
+
+/* CH.02／CH.03 時間軸 */
+.ug-scrub-in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center}
+.ug-stage{position:relative;aspect-ratio:4/3}
+.ug-stage>[data-i]{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;scale:.97;transition:opacity .55s,scale .7s}
+.ug-stage>[data-i].on{opacity:1;scale:1}
+.ug-chips{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;padding:8%}
+.ug-chips span{padding:8px 14px;border:1px solid rgba(113,112,113,.45);border-radius:999px;font-size:13px;color:#717071;background:#fff}
+.ug-chips span:nth-child(n+4){border-style:dashed}
+.ug-say{color:#717071;min-height:12em}
+.ug-say .mono{font-family:var(--f-unify);font-size:10.5px;letter-spacing:.18em;opacity:.7}
+.ug-say b{display:block;font-size:clamp(20px,2.2vw,26px);font-weight:600;margin:8px 0 10px;color:#5e5d5f;letter-spacing:.04em}
+.ug-say p{font-size:14.5px;line-height:1.9;margin:0}
+.ug-say,.ug-say>*{animation:ugIn .45s ease both}
+@keyframes ugIn{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+.ug-link{display:inline-block;margin-top:14px;font-size:13px;color:#717071;text-underline-offset:4px}
+.ug-rail{--f:0;position:relative;margin-top:26px;padding-top:6px}
+.ug-rail input{position:absolute;left:0;right:0;top:-4px;width:100%;height:28px;margin:0;opacity:0;cursor:pointer;z-index:2}
+.ug-rail ol{position:relative;display:flex;justify-content:space-between;list-style:none;margin:0;padding:0}
+.ug-rail ol::before,.ug-rail ol::after{content:"";position:absolute;left:7px;right:7px;top:9px;height:1px;background:rgba(113,112,113,.3)}
+.ug-rail ol::after{background:#717071;height:2px;top:8.5px;right:auto;width:calc((100% - 14px) * var(--f));transition:width .35s}
+.ug-scrub .ug-rail{--f:inherit}
+.ug-rail li{position:relative;z-index:3;flex:0 0 auto;width:0;display:flex;justify-content:center}
+.ug-rail button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:none;color:#717071;cursor:pointer;white-space:nowrap}
+.ug-rail button i{width:14px;height:14px;border-radius:50%;background:#fff;border:1px solid rgba(113,112,113,.6);transition:background .3s,scale .3s}
+.ug-rail button.past i{background:#717071;border-color:#717071;scale:.6}
+.ug-rail button.on i{background:#717071;border-color:#717071;box-shadow:0 0 0 5px rgba(113,112,113,.15)}
+.ug-rail button span{font-size:12px;letter-spacing:.1em;opacity:.55}
+.ug-rail button.on span{opacity:1;font-weight:600}
+.ug-rail li:first-child{justify-content:flex-start}.ug-rail li:last-child{justify-content:flex-end}
+@media (max-width:860px){ .ug-scrub-in{grid-template-columns:1fr;gap:18px} .ug-say{min-height:0} .ug-rail button span{font-size:10px;letter-spacing:0} }
+@media (max-width:520px){ .ug-rail button span{display:none} .ug-rail button.on span{display:block;position:absolute;top:24px} }
+
+/* 地下留痕：提問與章節之間留白 */
+#underground .ask{margin-top:44px}
+/* 實驗台：只留降雨一根拉桿 */
+#underground #lab label[for="gw"],#underground #lab #rise{display:none}
+@media (prefers-reduced-motion:reduce){ .ug-stage>[data-i],.ug-say,.ug-say>*{transition:none;animation:none} }
+
+/* 實驗台紀錄：淺灰底，不要一大塊深灰 */
+#underground #lab .log{background:#f7f7f8!important;color:#717071!important;border:1px solid rgba(113,112,113,.2)!important}
+
+/* CH.01 掃描跟著捲動 */
+.ug-scrollhint{font-family:var(--f-unify);font-size:11px;letter-spacing:.16em;color:#717071;margin:0 0 22px;transition:opacity .5s}
+.ug-scrollhint.off{opacity:.25}
+@media (min-width:861px){ .ug-probe-side{position:sticky;top:calc(var(--hud,88px) + 90px)} }
+/* 地下留痕：自由閱讀，提問只是一句話（不用按住） */
+#underground .ask .hold{display:none}
+
+/* 01–04 共用一個框，上方章節列切換 */
+.ug-frame{position:relative;margin-top:26px;padding:44px clamp(18px,3.2vw,48px) 30px;border:1px solid rgba(113,112,113,.28);border-radius:22px;background:#fff}
+.ug-frame>.chap{margin:0;padding:0;min-height:0}
+.ug-frame>.chap[hidden]{display:none}
+.ug-frame>.chap.ug-on{animation:ugIn .45s ease both}
+.ug-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:44px;padding-top:18px;border-top:1px solid rgba(113,112,113,.2)}
+.ug-pager button{padding:10px 18px;border:1px solid rgba(113,112,113,.4);border-radius:999px;background:#fff;color:#717071;font-size:13px;letter-spacing:.08em;cursor:pointer;transition:background .25s,color .25s}
+.ug-pager button:hover{background:#717071;color:#fff}
+.ug-pager .mono{font-family:var(--f-unify);font-size:10.5px;letter-spacing:.18em;color:#717071;opacity:.7}
+@media (max-width:560px){ .ug-frame{border-radius:14px;padding:28px 14px 20px} .ug-pager button{padding:8px 12px;font-size:12px} }

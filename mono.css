@@ -1,0 +1,369 @@
+/* GOOD拜 未知國度 — 全站統一風格（最後載入，覆蓋前面所有主題）
+   原則：純白底、灰色 #717071 文字、Space Mono＋Noto Sans TC、細線、無彩色光暈。
+   插圖與影片本身保留彩色，作為畫面唯一的顏色。 */
+
+/* ---------- 色彩與字體變數 ---------- */
+html[data-world],html[data-world="dawn"],html[data-world="night"]{
+  color-scheme:light;
+  --ink:#717071!important;            /* 主要文字 */
+  --ink-2:#5c5b5d!important;          /* 標題略深一點，做出層次 */
+  --void:#ffffff!important; --deep:#ffffff!important; --indigo:#717071!important;
+  --fg:#717071!important; --dim:#9b9a9c!important; --faint:rgba(113,112,113,.18)!important;
+  --pink:#8a898b!important; --sky:#8a898b!important; --mint:#8a898b!important; --royal:#717071!important; --lilac:#9b9a9c!important; --gold:#9b9a9c!important;
+  --acc:#717071!important; --acc2:#ffffff!important; --acc-ink:#717071!important;
+  --holo:linear-gradient(#717071,#717071)!important;
+  --glass:rgba(255,255,255,.78)!important;
+  --halo:none!important; --fx-blend:normal!important;
+  --f-display:var(--f-unify)!important; --f-serif:var(--f-unify)!important; --f-sans:var(--f-unify)!important; --f-mono:var(--f-unify)!important;
+}
+html,body{background:#fff!important;color:var(--fg)}
+body{font-family:var(--f-unify);letter-spacing:.03em}
+#nebula,.grain{display:none!important}
+::selection{background:rgba(113,112,113,.18)}
+
+/* ---------- 文字層級：不用粗黑字，改用字距與大小 ---------- */
+h1,h2,h3,h4{font-weight:500!important;color:var(--ink-2);text-shadow:none!important;letter-spacing:.06em}
+.atlas-head h2,.realm-hero h2,.chap-h h3,.sec-t,.qstage h3,.event h4,.drawer h4,.card h4{font-family:var(--f-unify)!important;font-weight:500!important}
+.realm-hero h2{font-size:clamp(40px,6.4vw,92px)!important;letter-spacing:.08em!important;line-height:1.05!important}
+.chap-h h3{font-size:clamp(26px,3.4vw,44px)!important}
+.atlas-head h2{font-size:clamp(24px,3.2vw,40px)!important;letter-spacing:.1em!important}
+.lead,.realm-hero .core,.chap-h p,.card p,.ask{font-weight:400!important}
+.mono,.tag,.en,.kicker{color:var(--dim)!important}
+.holo-text{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--ink-2)!important}
+strong,b{color:inherit}
+a{text-decoration:none}
+:focus-visible{outline-color:#717071}
+
+/* 章節大數字：細灰描邊，不發光 */
+.chap-h .n{-webkit-text-stroke:1px #b5b4b6!important;filter:none!important;background:none!important;color:transparent!important}
+
+/* ---------- 面板、卡片、按鈕：白底＋細灰線 ---------- */
+.glass,.card,.ask,.outs,.outs div,.readout,.log,.chip,.tag,.seal-todo button,.chapnav,.chapnav a{
+  box-shadow:none!important;border-color:var(--faint)!important}
+.glass{background:rgba(255,255,255,.82)!important}
+.glass::before{background:linear-gradient(#e6e5e7,#e6e5e7)!important}
+.ask{background:#f7f7f8!important;border-left-color:#717071!important}
+.btn{background:#717071!important;color:#fff!important;border-color:#717071!important;box-shadow:none!important}
+.btn.ghost{background:transparent!important;color:#717071!important;border:1px solid rgba(113,112,113,.45)!important}
+.chip{background:#fff!important;color:var(--fg)!important;border:1px solid var(--faint)!important}
+.chip.lit{background:#717071!important;color:#fff!important}
+.wip,.draft{background:transparent!important;color:var(--dim)!important;border:1px dashed rgba(113,112,113,.4)!important}
+.readout{background:#f4f4f5!important;color:#5c5b5d!important}
+.chapnav{background:rgba(255,255,255,.9)!important}
+.chapnav a{background:transparent!important}
+.chapnav a.on{background:#717071!important;color:#fff!important}
+.chapnav a.on *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+/* 原本的深色實驗儀器窗：改成淺灰觀測窗 */
+html[data-world] :is(.lab,.echo .chat,.echo .card,.mon,.drawer,#drawer,.qstage,.night){
+  --fg:#717071!important; --dim:#9b9a9c!important; --faint:rgba(113,112,113,.18)!important; --glass:#f6f6f7!important;
+  color:#717071!important}
+html[data-world] :is(.lab,.echo .chat,.echo .card,.mon .glass,.qstage){background:#f6f6f7!important;box-shadow:none!important;border:1px solid var(--faint)}
+html[data-world] .spec-stage{background:radial-gradient(circle,#f4f4f5 0%,#ececee 55%,rgba(255,255,255,0) 70%)!important}
+html[data-world] .spec-stage::after{display:none!important}
+html[data-world] .spec-stage:has(#miniNest),html[data-world] .spec-stage{box-shadow:0 0 0 1px rgba(113,112,113,.14)!important}
+html[data-world] .spec-stage:has(#miniNest){background:radial-gradient(circle,#fff 0%,#f6f6f7 62%,#efeff0 70%,transparent 70.5%)!important}
+/* 頂欄：捲動時底下的內容不要透出來 */
+html[data-world] .hud{background:linear-gradient(180deg,#fff 0%,#fff 72%,rgba(255,255,255,0) 100%)!important}
+html[data-world] .chapnav{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-world] .chapnav::before{background:linear-gradient(180deg,#fff calc(100% - 30px),rgba(255,255,255,0))!important}
+.wrap{padding-left:max(var(--gutter),env(safe-area-inset-left,0px))!important;padding-right:max(var(--gutter),env(safe-area-inset-right,0px))!important}
+html[data-world] .furnace canvas{background:#f4f4f5!important;box-shadow:none!important}
+
+/* 插圖：保留彩色，但拿掉紫色光暈與發光陰影 */
+.glow,.genimg{filter:drop-shadow(0 18px 24px rgba(0,0,0,.08))!important}
+.gw-glow{opacity:.35!important;filter:blur(24px) saturate(1.1)!important}
+
+/* 轉場光幕：純白 */
+.veil,html[data-world] .veil{background:#fff!important}
+.lvclear,html[data-world] .lvclear{background:radial-gradient(circle,rgba(255,255,255,.96),rgba(255,255,255,.85) 60%,rgba(255,255,255,.6))!important}
+
+/* ---------- 星圖：場景地圖（底圖＋地點標記） ---------- */
+/* 底圖左右填滿整個畫面寬度（跳出內容欄） */
+.map.scene-map{display:block!important;aspect-ratio:2400/2148!important;width:100vw!important;max-width:none!important;margin:6px 0 28px calc(50% - 50vw)!important;height:auto!important}
+#atlas{overflow-x:clip}
+/* 電腦版：讓「地面以上」剛好填滿第一個畫面，地底的根系在畫面下方、往下捲才看得到
+   --ground：地面線在底圖中的高度比例；地圖寬度依畫面高度推算，至少填滿螢幕寬 */
+@media (min-width:761px){
+  /* 上限 118vw：畫面很高很窄時不再放大，確保左右小神殿上的標記不會被裁掉 */
+  #atlas .map.scene-map{--ground:.635;--mw:clamp(100vw,calc((100svh - var(--hud) - 70px) / var(--ground) * 2400 / 2148),118vw);
+    width:var(--mw)!important;margin-left:calc(50% - var(--mw) / 2)!important;margin-top:0!important}
+  #atlas .atlas-head{margin-bottom:0}
+}
+/* 可點的場景物件圖層（例如回歸共生＝左右兩棵大樹） */
+.map-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;transition:filter .35s,translate .35s cubic-bezier(.2,.8,.2,1)}
+/* 樹木隨風搖擺：以樹底為支點，左右兩棵錯開節奏 */
+.map-layer.sway{transform-origin:var(--ox) var(--oy);animation:treeSway var(--sdur,6s) ease-in-out infinite;animation-delay:var(--sd,0s)}
+@keyframes treeSway{0%,100%{rotate:-1.3deg}50%{rotate:1.5deg}}
+.map-layer.sway.hov{animation-duration:2.4s}
+/* 水紋（身體轉譯）：本體輕輕脈動，兩個分身一圈圈往外擴散、漸淡 */
+.map-layer.ripple{transform-origin:var(--ox) var(--oy);animation:pondPulse 4s ease-in-out infinite}
+@keyframes pondPulse{0%,100%{scale:1}50%{scale:1.035}}
+.map-layer.ripple-echo{transform-origin:var(--ox) var(--oy);opacity:0;animation:pondEcho 4s cubic-bezier(.2,.6,.4,1) infinite}
+@keyframes pondEcho{0%{scale:.92;opacity:.55}100%{scale:1.32;opacity:0}}
+/* ---------- 首頁：用手掌進入（相機） ---------- */
+.palm-btn{display:grid;place-items:center;width:46px;height:46px;margin-top:12px;padding:0;border-radius:50%;position:relative;z-index:3;
+  background:rgba(255,255,255,.7);border:1px solid rgba(113,112,113,.3);color:#717071;font-family:var(--f-unify);transition:background .25s,border-color .25s}
+/* 首頁手掌按鈕不佔版面：浮在右下角，中央動畫維持原本大小 */
+#gate .palm-btn{position:absolute;right:var(--gutter);bottom:2px;margin:0}
+.palm-btn:hover{background:#fff;border-color:rgba(113,112,113,.6)}
+.palm-btn svg{width:22px;height:22px;fill:none;stroke:#717071;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.palm-btn .pb-t{font-size:12px;letter-spacing:.14em}
+.palm-btn .pb-s{font-size:8.5px;letter-spacing:.22em;opacity:.7}
+.palm-btn.active{background:#717071;color:#fff;border-color:#717071}.palm-btn.active svg{stroke:#fff}
+.palm-btn:disabled{opacity:.5}
+.palm-note{margin-top:6px;font-family:var(--f-unify);font-size:8.5px;letter-spacing:.14em;color:var(--dim);position:relative;z-index:3}
+/* 鏡頭小預覽：右下角圓形、灰階、左右鏡像；偵測到手掌時外圈亮起 */
+.palm-cam{position:fixed;right:var(--gutter);bottom:24px;z-index:62;width:168px;aspect-ratio:4/3;border-radius:16px;overflow:hidden;
+  background:#e9e9ea;box-shadow:0 14px 30px -14px rgba(0,0,0,.35),0 0 0 1px rgba(113,112,113,.25);transition:box-shadow .3s}
+.palm-cam[hidden]{display:none}
+.palm-cam video,.palm-cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.palm-cam video{filter:grayscale(1) contrast(1.05) brightness(1.05);opacity:.85}
+.palm-cam.on{box-shadow:0 14px 30px -14px rgba(0,0,0,.35),0 0 0 2px #fff,0 0 24px 4px rgba(255,255,255,.9)}
+.palm-cam .pc-st{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;background:rgba(255,255,255,.85);font-family:var(--f-unify);font-size:8px;letter-spacing:.12em;color:#717071;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.palm-cam .pc-x{position:absolute;top:4px;right:6px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.85);color:#717071;font-size:14px;line-height:22px;padding:0}
+.palm-cam.loading video{opacity:.3}
+html.gh-on .palm-btn,html.gh-on .palm-note{opacity:calc(1 - var(--ghp) * .95)}
+@media (max-width:760px){ .palm-cam{width:120px;bottom:16px} .palm-btn .pb-s{display:none} }
+/* ---------- 星圖左側豎排：未來條件 ---------- */
+/* 進場動畫結束後不要殘留 transform，否則固定位置的豎排會跑掉 */
+#atlas.scene.enter{animation-fill-mode:backwards!important}
+.cond-rail{position:fixed;left:var(--gutter);top:50%;translate:0 -50%;z-index:40;display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:16px 8px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 14px 34px -16px rgba(60,60,70,.35),inset 0 0 0 1px rgba(255,255,255,.9)}
+.cr-b{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;padding:0;
+  background:#fff;border:1px solid rgba(113,112,113,.28);transition:background .25s,border-color .25s,transform .2s}
+.cr-b:hover{border-color:#717071;transform:scale(1.06)}
+.cr-b svg{width:22px;height:22px;fill:none;stroke:#717071;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.cr-b.on{background:#717071;border-color:#717071}.cr-b.on svg{stroke:#fff}
+.cr-lb{position:absolute;left:calc(100% + 12px);top:50%;translate:-6px -50%;display:grid;gap:2px;white-space:nowrap;padding:7px 12px;border-radius:999px;
+  background:rgba(255,255,255,.92);box-shadow:0 6px 18px -10px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .2s,translate .2s;text-align:left}
+.cr-lb b{font-family:var(--f-unify);font-weight:500;font-size:12px;letter-spacing:.14em;color:#5c5b5d}
+.cr-lb small{font-family:var(--f-unify);font-size:8px;letter-spacing:.22em;color:var(--dim)}
+.cr-lb i{font-style:normal;font-family:var(--f-unify);font-size:9px;letter-spacing:.08em;color:#717071;margin-top:3px;padding-top:4px;border-top:1px solid var(--faint)}
+.cr-sep{width:22px;height:1px;background:rgba(113,112,113,.25)}
+.cr-cam.on{background:#717071}
+/* ---------- 夜晚：星圖背景慢慢變成 #265cda ---------- */
+html,body,#atlas{transition:background-color 3s ease}
+html.gb-night,html.gb-night body{background:#265cda!important}
+html.gb-night #atlas{background:#265cda}
+html.gb-night .hud{background:linear-gradient(180deg,rgba(38,92,218,.95) 0%,rgba(38,92,218,.9) 72%,rgba(38,92,218,0) 100%)!important;transition:background 3s}
+html.gb-night .hud .loc,html.gb-night #atlas .atlas-head p,html.gb-night .map-tip,html.gb-night .atlas-list a{color:rgba(255,255,255,.85)!important}
+html.gb-night .hud .logo img{filter:brightness(0) invert(1) opacity(.9)!important}
+html.gb-night .map-bg{-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
+html.gb-night .cloud img{filter:brightness(1.1) drop-shadow(0 6px 10px rgba(0,0,0,.15))}
+.cr-b:hover .cr-lb,.cr-b:focus-visible .cr-lb{opacity:1;translate:0 -50%}
+/* 條件說明：地圖下方 */
+.cond-cap{display:grid;gap:6px;justify-items:center;min-height:0;margin:0 auto;text-align:center;font-family:var(--f-unify);font-size:12px;letter-spacing:.1em;color:#5c5b5d}
+.cond-cap span{display:block}.cond-cap em{font-style:normal;font-size:9px;letter-spacing:.2em;color:var(--dim)}
+@media (min-width:761px){ .cond-cap:not(:empty){position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:40;padding:12px 20px;border-radius:18px;
+  background:rgba(255,255,255,.88);box-shadow:0 14px 34px -16px rgba(60,60,70,.35);max-width:min(640px,80vw)} }
+
+/* 下雨：雨滴落下，整體偏冷灰 */
+.fx-rain,.fx-sea,.fx-haze{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
+.fx-rain{z-index:4;overflow:hidden}
+.fx-rain i{position:absolute;top:-4%;aspect-ratio:40/72;background:url(assets/raindrop.webp) center/contain no-repeat;animation:rainFall linear infinite;animation-play-state:paused}
+@keyframes rainFall{from{top:-4%;translate:0 0}to{top:102%;translate:-10px 0}}
+.map.cond-rain .fx-rain{opacity:1}.map.cond-rain .fx-rain i{animation-play-state:running}
+.map.cond-rain .map-bg{filter:saturate(.75) brightness(.94) hue-rotate(-8deg);transition:filter 1.2s}
+/* 海平面上升：帶波浪的水面從下方升起，淹過地底與水池 */
+.fx-sea{z-index:3;top:auto;height:0;opacity:1;transition:height 3.5s cubic-bezier(.3,.1,.2,1);
+  background:linear-gradient(180deg,rgba(120,175,245,.55),rgba(50,110,220,.72) 40%,rgba(30,70,170,.82))}
+.fx-sea i{position:absolute;left:0;right:0;top:-18px;height:20px;background-repeat:repeat-x;background-size:240px 20px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='20'%3E%3Cpath d='M0 12 Q30 2 60 12 T120 12 T180 12 T240 12 V20 H0Z' fill='rgba(120,175,245,.55)'/%3E%3C/svg%3E");
+  animation:seaWave 6s linear infinite}
+.fx-sea i.w2{top:-12px;opacity:.6;animation-duration:9s;animation-direction:reverse}
+@keyframes seaWave{to{background-position-x:240px}}
+.map.sea-live .fx-sea{transition:height .3s linear}
+.palm-cam.fired{box-shadow:0 14px 30px -14px rgba(0,0,0,.35),0 0 0 2px #fff,0 0 28px 6px rgba(255,255,255,.95)}
+.palm-cam.fired .pc-st{background:#717071;color:#fff}
+.map .fx-sea{height:calc(var(--sea,0) * 100%)}   /* 高度由 JS 的 --sea 控制（按鈕＝52%，手勢可連續調整） */
+/* 無人祭祀：場景褪成灰階、蒙上薄霧，所有動態停止 */
+.fx-haze{z-index:5;background:linear-gradient(180deg,rgba(235,234,236,.55),rgba(225,224,227,.35) 50%,rgba(235,234,236,.6))}
+.map.cond-none .fx-haze{opacity:1}
+.map.cond-none .map-bg,.map.cond-none .map-layer,.map.cond-none .cloud img{filter:grayscale(1) contrast(.92) brightness(1.04)!important;transition:filter 1.5s}
+.map.cond-none .map-layer,.map.cond-none .cloud,.map.cond-none .cloud img{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){ .fx-rain i,.fx-sea i{animation:none} }
+@media (max-width:760px){
+  .cond-rail{position:static;translate:none;flex-direction:row;justify-content:center;width:max-content;margin:0 auto 10px;padding:8px 14px}
+  .cr-sep{width:1px;height:22px}
+  .cr-b{width:40px;height:40px}.cr-lb{display:none}
+  .cond-cap:not(:empty){padding:12px 4px 0}
+}
+/* 飄動的雲：由左往右慢慢飄過天空，大小不一、互相重疊，並輕輕上下浮動；在場景物件後方 */
+.cloud{position:absolute;left:0;width:var(--cw);z-index:0;pointer-events:none;animation:cloudDriftMap linear infinite}
+@keyframes cloudDriftMap{from{left:calc(-1 * var(--cw) - 2%)}to{left:102%}}
+.cloud img{display:block;width:100%;height:auto;animation:cloudBob 9s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(60,90,180,.12))}
+@keyframes cloudBob{0%,100%{translate:0 0}50%{translate:0 -12%}}
+@media (prefers-reduced-motion:reduce){ .cloud,.cloud img{animation:none} }
+/* 地底捲動變色：已取消，不顯示 */
+.fx-earth,.earth-bg{display:none!important}
+/* 海平面為 0 時，波浪邊緣也藏起來 */
+.map:not(.cond-sea) .fx-sea i{opacity:0}
+.fx-sea i{transition:opacity .6s}
+html:has(#atlas:not([hidden])) .map-bg{-webkit-mask:none;mask:none}
+/* 判斷滑鼠用的完整圖層：不顯示 */
+.map-layer.hit{opacity:0!important;filter:none!important}
+/* 地下留痕：蜷曲的身形緩慢呼吸；粉色的兩個帶微光 */
+.map-layer.breathe{transform-origin:var(--ox) var(--oy);animation:figBreathe 5.2s ease-in-out infinite}
+@keyframes figBreathe{0%,100%{scale:1;translate:0 0}50%{scale:1.05;translate:0 -.35%}}
+.map-layer.breathe.glow{animation-name:figBreatheGlow}
+@keyframes figBreatheGlow{0%,100%{scale:1;translate:0 0;filter:brightness(1)}50%{scale:1.05;translate:0 -.35%;filter:brightness(1.12) drop-shadow(0 0 14px rgba(255,160,230,.9))}}
+/* 擇終殿：打坐的人像周圍有一圈光慢慢亮起、淡去，身體微微懸浮 */
+.map-layer.aura{transform-origin:var(--ox) var(--oy);animation:figAura 6s ease-in-out infinite}
+@keyframes figAura{0%,100%{translate:0 0;filter:drop-shadow(0 0 4px rgba(255,255,255,.6))}
+  50%{translate:0 -.45%;filter:brightness(1.08) drop-shadow(0 0 12px #fff) drop-shadow(0 0 28px rgba(200,190,255,.85))}}
+/* 滑過擇終殿：白光變強、人像輕微放大 */
+.map-layer.aura{transition:scale .45s cubic-bezier(.2,.8,.2,1)}
+.map-layer.aura.hov{scale:1.08;animation-name:figAuraHov;animation-duration:2.4s}
+@keyframes figAuraHov{0%,100%{translate:0 -.25%;filter:brightness(1.16) drop-shadow(0 0 14px #fff) drop-shadow(0 0 34px #fff)}
+  50%{translate:0 -.5%;filter:brightness(1.24) drop-shadow(0 0 22px #fff) drop-shadow(0 0 52px rgba(255,255,255,.95))}}
+@media (prefers-reduced-motion:reduce){ .map-layer.aura{animation:none} .map-layer.aura.hov{filter:brightness(1.16) drop-shadow(0 0 18px #fff)} }
+/* 異域續存：兩顆星慢慢自轉，中央的球與光環上下漂浮 */
+.map-layer.spin{transform-origin:var(--ox) var(--oy);animation:starSpin 18s linear infinite}
+@keyframes starSpin{to{rotate:360deg}}
+.map-layer.float{transform-origin:var(--ox) var(--oy);animation:orbFloat 5.5s ease-in-out infinite}
+@keyframes orbFloat{0%,100%{translate:0 0}50%{translate:0 -.9%}}
+.map-layer.spin.hov{animation-duration:5s}
+@media (prefers-reduced-motion:reduce){ .map-layer.breathe,.map-layer.spin,.map-layer.float{animation:none} }
+/* 水滴：從上方落下、落水時壓扁、沒入水面，每 4 秒一次（與漣漪同步） */
+.map-layer.drip{transform-origin:var(--ox) var(--oy);animation:dripFall 4s cubic-bezier(.55,0,.85,.4) infinite}
+@keyframes dripFall{
+  0%{translate:0 -5%;opacity:0}
+  8%{opacity:1}
+  30%{translate:0 0;scale:1 1;opacity:1}
+  34%{translate:0 .6%;scale:1.25 .6;opacity:.9}
+  40%{translate:0 1%;scale:1.4 .3;opacity:0}
+  100%{translate:0 -5%;opacity:0}}
+@media (prefers-reduced-motion:reduce){ .map-layer.ripple,.map-layer.ripple-echo,.map-layer.drip{animation:none} .map-layer.ripple-echo{display:none} }
+@media (prefers-reduced-motion:reduce){ .map-layer.sway{animation:none} }
+.map-layer.hov{filter:brightness(1.12) saturate(1.15) drop-shadow(0 0 10px #fff) drop-shadow(0 0 26px rgba(255,255,255,.95));translate:0 -6px}
+.isle.pin.hov .pin-pic{opacity:1;translate:-50% 0}
+.isle.pin.hov .pin-dot{transform:scale(1.15);background:#717071}.isle.pin.hov .pin-dot b{color:#fff}
+.isle.pin.hov{z-index:6}
+/* 由場景物件代表的地點（如回歸共生＝樹）：標記與標籤平常隱藏，滑到物件上才浮現 */
+@media (min-width:761px){
+  .isle.pin.by-layer{opacity:0;pointer-events:none;transition:opacity .3s}
+  .isle.pin.by-layer.hov{opacity:1}
+}
+/* 貼在畫面左右邊緣的標記：標籤與插圖往內側對齊，不會被切掉 */
+.isle.pin.edge-l .pin-lb{translate:-22px 0;justify-items:start}
+.isle.pin.edge-r .pin-lb{translate:calc(-100% + 22px) 0;justify-items:end}
+/* 邊緣標記的插圖改浮在標記側邊，避免蓋到上方其他地點的標籤 */
+.isle.pin.edge-l .pin-pic,.isle.pin.edge-l.hov .pin-pic,.isle.pin.edge-l:hover .pin-pic{left:175px;bottom:auto;top:30px;translate:0 -50%}
+.isle.pin.edge-r .pin-pic,.isle.pin.edge-r.hov .pin-pic,.isle.pin.edge-r:hover .pin-pic{left:auto;right:175px;bottom:auto;top:30px;translate:0 -50%}
+.map-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;
+  -webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
+.map.scene-map svg.lines{display:none}
+/* 標記：白色細線圓點＋編號，下方是地名標籤 */
+.isle.pin{position:absolute!important;left:var(--px)!important;top:var(--py)!important;width:0!important;height:0!important;display:block!important;transform:none!important;z-index:3;text-decoration:none;color:#717071}
+.isle.pin:hover,.isle.pin:focus-visible{transform:none!important;z-index:6}
+.pin-dot{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.92);border:1px solid rgba(113,112,113,.45);box-shadow:0 6px 16px -6px rgba(0,0,0,.25);transition:transform .3s,background .3s}
+.pin-dot b{font-family:var(--f-unify);font-weight:400;font-size:10px;letter-spacing:.06em;color:#717071}
+.pin-dot::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(255,255,255,.9);animation:pinPulse 2.8s ease-out infinite}
+@keyframes pinPulse{0%{opacity:.9;scale:.8}100%{opacity:0;scale:1.7}}
+.pin-lb{position:absolute;left:0;top:24px;translate:-50% 0;display:grid;justify-items:center;gap:2px;white-space:nowrap;padding:6px 12px 7px;border-radius:999px;
+  background:rgba(255,255,255,.9);box-shadow:0 6px 18px -10px rgba(0,0,0,.3)}
+.isle.pin .nm{font-size:13px!important;letter-spacing:.16em!important;padding-left:.16em;background:none!important;padding-block:0!important}
+.isle.pin .en{font-size:8px!important;letter-spacing:.24em!important;padding-left:.24em;background:none!important}
+.isle.pin:hover .pin-dot,.isle.pin:focus-visible .pin-dot{transform:scale(1.15);background:#717071}
+.isle.pin:hover .pin-dot b,.isle.pin:focus-visible .pin-dot b{color:#fff}
+.isle.pin.visited .pin-dot{background:#717071}.isle.pin.visited .pin-dot b{color:#fff}
+.isle .nm{font-family:var(--f-unify)!important;font-weight:500!important;color:var(--ink-2);text-shadow:none!important}
+.isle .en{font-family:var(--f-unify)!important;color:var(--dim)!important}
+/* 滑過時：該座島的插圖浮現在標記上方 */
+.pin-pic{position:absolute;left:0;bottom:24px;translate:-50% 8px;width:clamp(120px,13vw,190px);aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#fff 58%,rgba(255,255,255,0) 71%);opacity:0;transition:opacity .3s,translate .35s cubic-bezier(.2,.8,.2,1);display:grid;place-items:center}
+.pin-pic img{width:78%;height:78%;object-fit:contain}
+.isle.pin:hover .pin-pic,.isle.pin:focus-visible .pin-pic{opacity:1;translate:-50% 0}
+.isle.pin.up .pin-pic{bottom:24px}
+/* 地點清單：只在手機顯示 */
+.atlas-list{display:none;list-style:none;margin:0 auto;padding:0;max-width:560px}
+.atlas-list a{display:grid;grid-template-columns:2.6em 1fr auto;text-align:left;justify-items:start;align-items:baseline;gap:10px;padding:14px 2px;border-bottom:1px solid var(--faint);text-decoration:none;color:#717071}
+.atlas-list li:first-child a{border-top:1px solid var(--faint)}
+.atlas-list b{font-weight:400;font-size:11px;letter-spacing:.1em;color:var(--dim)}
+.atlas-list .nm{font-size:15px!important;letter-spacing:.14em}
+.atlas-list .en{font-size:8px!important;letter-spacing:.2em!important;text-align:right}
+.atlas-list .isle.visited b{color:#717071}
+.map-tip{position:static!important;transform:none!important;width:auto!important;margin:18px auto 60px!important;text-align:center;font-size:11px!important;letter-spacing:.14em;color:var(--dim)!important}
+@media (max-width:760px){
+  .pin-lb,.pin-pic{display:none!important}
+  .pin-dot{width:24px;height:24px;margin:-12px 0 0 -12px}.pin-dot b{font-size:8px}.pin-dot::before{inset:-5px}
+  .atlas-list{display:block}
+}
+
+/* ---------- 頂欄高度：加高，讓 Logo 和導覽列離上緣有呼吸空間（下方內容會自動跟著往下） ---------- */
+html[data-world]{--hud:88px!important}
+@media (max-width:760px){ html[data-world]{--hud:70px!important} }
+.hud{padding-top:10px}
+
+/* ---------- 頂欄 Logo：大螢幕用「Logo＋英文標語」橫式版，手機用單純 Logo ---------- */
+.hud .logo,.hud .logo picture{display:flex!important;align-items:center;height:100%}
+.hud .logo img{display:block;height:44px!important;width:auto;filter:none!important}
+@media (min-width:761px){ .hud .logo img{height:40px!important} .hud .loc{margin-left:8px} }
+@media (max-width:1100px) and (min-width:761px){ .hud .loc{display:none} }
+
+/* 晝光／夜光切換：全站固定為白色版本，不再提供切換 */
+#worldBtn{display:none!important}
+
+/* ---------- 境：小人（湖面、山坡）；無人祭祀時走出畫面 ---------- */
+.folk{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-100%)}
+.folk.gone{visibility:hidden}
+.folk-f{scale:var(--face) 1}
+.folk.walking .folk-f{scale:var(--walk) 1}
+.folk img{display:block;width:100%;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 2px 3px rgba(40,80,200,.18))}
+.folk-pray img{animation:folkPray 4.6s ease-in-out infinite}
+.folk-bow img{animation:folkBow 3.8s ease-in-out infinite;transform-origin:60% 100%}
+.folk-kneel img{animation:folkKneel 5.2s ease-in-out infinite;transform-origin:20% 100%}
+.folk-row img{animation:folkRow 6s ease-in-out infinite}
+@keyframes folkPray{0%,100%{rotate:0deg}45%,60%{rotate:4deg}}
+@keyframes folkBow{0%,100%{rotate:0deg}40%,58%{rotate:9deg}}
+@keyframes folkKneel{0%,100%{rotate:0deg;translate:0 0}45%,62%{rotate:7deg;translate:3% 2%}}
+@keyframes folkRow{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -4%;rotate:-1.2deg}}
+/* 走路：上下顛＋左右晃 */
+.folk.walking img{animation:folkWalk .6s ease-in-out infinite;transform-origin:50% 100%}
+.folk-row.walking img{animation:folkRow 2.4s ease-in-out infinite}
+@keyframes folkWalk{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -5%;rotate:2deg}}
+@media (prefers-reduced-motion:reduce){ .folk img{animation:none!important} }
+/* ---------- 首頁：雙手合十提示（取景框下方，兩隻手慢慢靠攏、合十） ---------- */
+/* 取景框加高：合十手勢在上、HOLD TO ENTER 在下；「雙手合十」字樣放在框外正下方 */
+.gh{height:84px}
+.gh-idle{top:66%}
+.gh-wrap>.gh-gassho{translate:0 0;left:0;top:0;width:0;height:0;pointer-events:none;color:#717071;transition:opacity .25s}
+.gh-gassho svg{position:absolute;left:-13px;top:-34px}
+.gh-gassho small{position:absolute;left:50%;top:52px;translate:-50% 0;padding:5px 12px 5px calc(12px + .26em);border-radius:20px;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.92) 55%,rgba(255,255,255,0) 100%)}
+.gh-gassho svg{width:26px;height:26px;overflow:visible;fill:rgba(255,255,255,.85);stroke:#717071;stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round;
+  filter:drop-shadow(0 0 6px #fff)}
+.gh-gassho small{font-family:var(--f-unify);font-size:8.5px;letter-spacing:.26em;padding-left:.26em;white-space:nowrap;
+  text-shadow:0 0 6px #fff,0 0 12px #fff}
+.gs-l,.gs-r{transform-box:view-box;transform-origin:12px 20px;animation:gsL 3.6s ease-in-out infinite}
+.gs-r{animation-name:gsR}
+@keyframes gsL{0%,100%{translate:-3.2px 0;rotate:-10deg}45%,75%{translate:0 0;rotate:0deg}}
+@keyframes gsR{0%,100%{translate:3.2px 0;rotate:10deg}45%,75%{translate:0 0;rotate:0deg}}
+/* 合起來的那一刻，光暈亮一下 */
+.gh-gassho svg{animation:gsGlow 3.6s ease-in-out infinite}
+@keyframes gsGlow{0%,40%,85%,100%{filter:drop-shadow(0 0 6px #fff)}55%{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px rgba(255,255,255,1))}}
+html.gh-live .gh-gassho{opacity:0}
+.palm-btn .gs-l,.palm-btn .gs-r{animation:none}
+.palm-btn svg{fill:none}
+@media (max-width:760px){ .gh{height:70px} .gh-gassho svg{width:22px;height:22px;left:-11px;top:-28px} .gh-gassho small{font-size:7.5px;top:42px} }
+@media (prefers-reduced-motion:reduce){ .gs-l,.gs-r,.gh-gassho svg{animation:none} }
+/* 人生已登出 ▸ 請雙手合十：手機太窄時換到下一行 */
+@media (max-width:560px){ #gate .tg-next{display:block;margin-top:4px} }
+
+/* ---------- 境：進場引導（四處探索＋往下滑） ---------- */
+.atlas-guide{position:fixed;left:50%;bottom:22px;translate:-50% 12px;z-index:40;display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:12px 22px 10px;border-radius:18px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 10px 28px -16px rgba(0,0,0,.25);color:#717071;font-family:var(--f-unify);text-align:center;white-space:nowrap;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s,translate .5s,visibility 0s .5s}
+.atlas-guide.on{opacity:1;visibility:visible;translate:-50% 0;transition:opacity .6s .5s,translate .6s .5s,visibility 0s}
+.atlas-guide b{font-size:11px;letter-spacing:.3em;padding-left:.3em;font-weight:700}
+.atlas-guide span{font-size:10px;letter-spacing:.14em}
+.atlas-guide .ag-down{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px;opacity:.85}
+.atlas-guide .ag-down i{width:1px;height:16px;background:linear-gradient(#717071,transparent);animation:agDown 1.8s ease-in-out infinite}
+@keyframes agDown{0%{transform-origin:top;scale:1 0}45%{transform-origin:top;scale:1 1}55%{transform-origin:bottom;scale:1 1}100%{transform-origin:bottom;scale:1 0}}
+html.gb-night .atlas-guide{background:rgba(255,255,255,.14);color:#fff}
+html.gb-night .atlas-guide .ag-down i{background:linear-gradient(#fff,transparent)}
+@media (prefers-reduced-motion:reduce){ .atlas-guide .ag-down i{animation:none} }

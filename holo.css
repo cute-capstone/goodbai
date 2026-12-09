@@ -65,3 +65,169 @@ html[data-world="dawn"] .spec-stage:has(#miniNest){background:radial-gradient(ci
 .mn-room.on .mn-light{opacity:1;animation:mnGlow 1.6s ease-in-out infinite}
 @keyframes mnGlow{50%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){.mn-flow,.mn-layer,.mn-water{animation:none}}
+
+/* ---------- 入境：主視覺改為循環影片（1080×1430，已裁掉原片底部頁尾；底色 #eaeaea） ---------- */
+.gate-shrine{aspect-ratio:1080/1430}
+/* 影片比自己的格子再放大一圈：上緣柔柔延伸到頂欄下、下緣淡到標語後面 */
+@media (min-aspect-ratio:1/1){ #gate .sh-body{inset:-17% -14% -3%} }
+#gate .tagline{position:relative;z-index:3}
+.sh-body .gate-video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
+  filter:brightness(1.09) saturate(1.05);  /* 把 #eaeaea 底色提亮成接近白色 */
+  -webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 72%,transparent 100%);
+  mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 72%,transparent 100%);
+  opacity:0;transition:opacity 1.2s ease}
+.sh-body .gate-video.ready{opacity:1}
+/* 滑鼠波動：canvas 疊在影片原位，影片本身隱藏（仍在播放，當作畫面來源） */
+.sh-body .gate-video.gl-src,.sh-body .gate-video.gl-src.ready{position:absolute;inset:0;opacity:0!important}
+.sh-body .gate-gl{position:absolute;inset:0}
+/* 首頁背景：蓋住彩色星雲，改成乾淨的單色（晝光白灰／夜光深藍） */
+html[data-world="dawn"] #gate{background:#fff}
+html[data-world="night"] #gate{background:radial-gradient(ellipse 70% 60% at 50% 42%,#1a1b2e 0%,#0c0d1c 60%,#06070f 100%)}
+#gate .sh-halo{background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.95),rgba(255,255,255,.5) 38%,transparent 68%)}
+/* 頂欄 Logo：換成灰色立體字版本，拿掉粉紅光暈 */
+.hud .logo img{filter:none}
+/* ---------- 自訂鼠標：灰色立體箭頭（點擊點在箭頭尖端）；文字輸入框維持一般游標 ---------- */
+html,html *:not(input):not(textarea):not([contenteditable]){
+  cursor:url("assets/cursor.png") 1 1,auto!important;
+  cursor:image-set(url("assets/cursor.png") 1x,url("assets/cursor@2x.png") 2x) 1 1,auto!important}
+/* 共用左右邊距：頂欄的 Logo／導覽列 與 首頁角落小字 對齊同一條線 */
+:root{--gutter:clamp(22px,3.6vw,64px)}
+.hud{padding-left:max(var(--gutter),env(safe-area-inset-left,0px));padding-right:max(var(--gutter),env(safe-area-inset-right,0px))}
+#gate .gate-in{max-width:none}
+#gate .gate-copy{left:var(--gutter);right:var(--gutter);padding:0}
+#gate .gate-copy .r{margin-right:-.2em}   /* 抵掉字距在行尾多出的空白，右緣才會切齊 */
+@media (max-width:640px){ html body #gate .gate-copy p{font-size:8.5px;letter-spacing:.12em;white-space:nowrap} html body #gate .gate-copy .r{margin-right:-.12em} }
+/* 頂欄文字與按鈕統一灰色 #717071（全站共用頂欄） */
+html[data-world="dawn"] .hud{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0))}
+html .hud .loc,html .hud .chipbtn{color:#717071}
+html .hud .loc i{background:#717071;box-shadow:none}
+html .hud .stamps b{border-color:#717071}
+/* 右上按鈕群：合成一顆霧面玻璃膠囊，聲景是尾端內嵌的圓鈕 */
+.hud .tools{gap:2px;padding:5px;border-radius:999px;
+  background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 12px 32px -14px rgba(60,60,70,.28),0 2px 6px -2px rgba(60,60,70,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 2px rgba(0,0,0,.04)}
+html .hud .chipbtn,html[data-world="dawn"] .hud .chipbtn{height:38px;padding:0 18px;border:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+  font-family:var(--f-unify);color:#717071;transition:background .25s,color .25s}
+html .hud .chipbtn:hover,html[data-world="dawn"] .hud .chipbtn:hover{background:rgba(113,112,113,.08);border:0}
+.hud .chipbtn>span[aria-hidden="true"]{display:none}            /* 拿掉 ✦ ☼ ◌ 小圖示，只留文字 */
+.hud .chipbtn .stamps{display:none!important}   /* ARCHIVE 前的六個印記小圓圈：拿掉 */
+html[data-world] .hud .chipbtn.snd{width:38px;padding:0;margin-left:4px;justify-content:center;background:rgba(113,112,113,.1);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.06),0 1px 0 rgba(255,255,255,.8)}
+html[data-world] .hud .chipbtn.snd:hover{background:rgba(113,112,113,.18)}
+.hud .chipbtn.snd .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.snd-ic{flex:none;width:20px;height:20px;fill:none;stroke:#717071;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.snd-ic .x{display:none}
+#soundBtn[aria-pressed="false"] .snd-ic .w1,#soundBtn[aria-pressed="false"] .snd-ic .w2{display:none}
+#soundBtn[aria-pressed="false"] .snd-ic .x{display:inline}
+#soundBtn[aria-pressed="true"] .snd-ic .w2{animation:sndPulse 1.6s ease-in-out infinite}
+@keyframes sndPulse{50%{opacity:.35}}
+html[data-world="night"] .hud .tools{background:rgba(30,31,44,.45);border-color:rgba(255,255,255,.14);box-shadow:0 12px 32px -14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+html[data-world="night"] .hud .chipbtn{color:#c9c8cc}
+html[data-world="night"] .snd-ic{stroke:#c9c8cc}
+@media (max-width:640px){
+  .hud .chipbtn .t{display:inline}
+  html[data-world] .hud .chipbtn{padding:0 11px;font-size:13px;letter-spacing:.06em;height:34px;white-space:nowrap}
+  .hud .tools{flex:none}
+  html[data-world] .hud .chipbtn.snd{width:34px}
+  .hud .chipbtn .stamps{display:none}
+  .hud .tools{padding:4px}
+}
+/* 底部導覽列：整條拿掉（鍵盤 ← → 與手機左右滑動仍可換頁），並收回它在頁面底部預留的空間 */
+.dock{display:none!important}
+:root{--dock:0px}
+@media (max-width:760px){ :root{--dock:0px} }
+.dock .dk-track{display:none}
+html[data-world] .dock{color:#717071}
+html[data-world="dawn"] .dock{box-shadow:0 14px 40px -24px rgba(0,0,0,.25),inset 0 0 0 1px rgba(113,112,113,.18)}
+.dock .dk-arrow:hover{background:rgba(113,112,113,.12)}
+/* ---------- 統一字體：英文 Space Mono（寬字距打字機字）、中文 Noto Sans TC ---------- */
+:root{--f-unify:'Space Mono','Noto Sans TC',ui-monospace,monospace}
+html .hud .loc,html[data-world] .hud .chipbtn,#gate .gate-copy p,#gate .tg-status,#gate .tg-main,
+.dock .dk-now,.dock .dk-now b,.dock .dk-now span,.dock .dk-key{font-family:var(--f-unify)}
+html .hud .loc{font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+html[data-world] .hud .chipbtn{font-size:11px;font-weight:400;letter-spacing:.2em;text-transform:uppercase}
+#gate .gate-copy p{font-size:11px;letter-spacing:.2em;line-height:1.8}
+#gate .tg-status{font-size:11px;letter-spacing:.24em;font-weight:400}
+#gate .tg-status b{font-weight:700}
+.dock .dk-now span{font-size:10px;letter-spacing:.2em}
+.dock .dk-now b{font-weight:700;font-size:13px;letter-spacing:.14em}
+.dock .dk-key{font-size:10px}
+@media (max-width:640px){ html[data-world] .hud .chipbtn{font-size:10px;letter-spacing:.1em;padding:0 9px} }
+/* 首頁標語改英文、字小一點 */
+.tg-main{font-weight:400;font-size:clamp(13px,min(2.1vh,1.4vw),17px);letter-spacing:.06em}
+.tg-main em{font-weight:700;font-style:normal}
+@media (max-width:760px){ .tg-main{font-size:15px;white-space:normal;text-wrap:balance;max-width:92vw;margin-inline:auto;min-height:2.4em} }
+/* 首頁文字全部統一灰色 #717071（強調詞只加粗、不再有彩色） */
+html #gate .gate-copy p,html #gate .tg-status,html #gate .tg-status b,html #gate .tg-main,html #gate .tg-main em,html #gate .tg-main .tg-x{color:#717071}
+html #gate .tg-main em{background:none;-webkit-background-clip:border-box;background-clip:border-box;animation:none;filter:none}
+html #gate .tg-status s{text-decoration-color:#717071}
+html #gate .tg-dot,html #gate .tg-cursor{background:#717071;box-shadow:none}
+/* ---------- 首頁：長按進入下一頁（光圈＋震動＋放大＋白光） ---------- */
+/* --ghp：按住進度（0→1，已做緩動），--ghw：白光強度，--shx/--shy/--shr：震動位移，都由 stage.js 每格更新 */
+:root{--ghp:0;--ghw:0}
+.gh-wrap{position:absolute;left:50%;top:50%;width:0;height:0;z-index:5}
+.gh-wrap>*{position:absolute;left:0;top:0;translate:-50% -50%}
+
+/* 平常：取景框（四個細線角框）框住 HOLD TO ENTER，角框輕輕呼吸 */
+.gh{width:184px;height:58px;padding:0;border:0;color:#717071;background:none;isolation:isolate;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.gh::before{content:"";position:absolute;inset:-8px -22px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 100%);
+  transition:opacity .3s}
+.gh:focus-visible{outline:none}.gh:focus-visible .gh-c{border-color:#3f3e40}
+.gh-c{position:absolute;width:13px;height:13px;border:0 solid #717071;pointer-events:none;animation:ghFocus 3.2s ease-in-out infinite;transition:opacity .25s}
+.gh-c.tl{left:0;top:0;border-width:1.2px 0 0 1.2px;--dx:-1;--dy:-1}
+.gh-c.tr{right:0;top:0;border-width:1.2px 1.2px 0 0;--dx:1;--dy:-1}
+.gh-c.bl{left:0;bottom:0;border-width:0 0 1.2px 1.2px;--dx:-1;--dy:1}
+.gh-c.br{right:0;bottom:0;border-width:0 1.2px 1.2px 0;--dx:1;--dy:1}
+@keyframes ghFocus{0%,100%{translate:0 0}50%{translate:calc(var(--dx) * 4px) calc(var(--dy) * 4px)}}
+.gh:hover .gh-c{animation-duration:1.4s}
+.gh-idle{position:absolute;left:50%;top:50%;translate:-50% -50%;white-space:nowrap;pointer-events:none;
+  font-family:var(--f-unify);font-size:10px;letter-spacing:.32em;padding-left:.32em;transition:opacity .25s}
+/* 按住後：取景框淡出，光圈出現 */
+html.gh-live .gh-c,html.gh-live .gh-idle,html.gh-live .gh::before{opacity:0}
+.gh-ring,.gh-head,.gh-lb{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;pointer-events:none;opacity:0;transition:opacity .25s}
+html.gh-live .gh-ring,html.gh-live .gh-lb{opacity:1}
+html.gh-on .gh-head{opacity:1}
+.gh-ring{rotate:-90deg;overflow:visible;scale:calc(.85 + var(--ghp) * .25)}
+.gh-ring circle{fill:none}
+.gh-ring .trk{stroke:rgba(113,112,113,.2);stroke-width:1}
+.gh-ring .prg{stroke:#717071;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--ghp));
+  filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(255,255,255,.95))}
+.gh-head{rotate:calc(var(--ghp) * 360deg);scale:calc(.85 + var(--ghp) * .25)}
+.gh-head b{position:absolute;left:50%;top:6px;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 1.5px #717071,0 0 10px 3px #fff,0 0 22px 6px rgba(255,255,255,.8)}
+.gh-lb{display:grid;place-content:center;justify-items:center;gap:5px;font-family:var(--f-unify);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gh-lb::before{content:"";position:absolute;inset:8px;border-radius:50%;z-index:-1;background:rgba(255,255,255,.8);
+  -webkit-mask:radial-gradient(circle,#000 50%,transparent 72%);mask:radial-gradient(circle,#000 50%,transparent 72%)}
+.gh-lb b{font-weight:700;font-size:13px;letter-spacing:.34em;padding-left:.34em}
+.gh-lb small{font-size:8.5px;letter-spacing:.3em;padding-left:.3em;opacity:.8}
+/* 中途放開時的提示 */
+html.gh-hint .gh-idle{letter-spacing:.24em}
+/* 整個首頁跟著進度：影片拉近變亮；畫面由弱到劇烈震動、放大；周圍文字與導覽列淡出；白光越來越強 */
+#gate .gate-in{translate:var(--shx,0px) var(--shy,0px);rotate:var(--shr,0deg);scale:calc(1 + var(--ghp) * var(--ghp) * .22);transform-origin:50% 45%}
+html.gh-live #gate .gate-in{will-change:translate,rotate,scale}
+#gate .sh-body .gate-video{scale:calc(1 + var(--ghp) * .14);filter:brightness(calc(1.09 + var(--ghp) * .3)) saturate(calc(1.05 - var(--ghp) * .4))}
+#gate .sh-halo{scale:calc(1 + var(--ghp) * .8);opacity:calc(.7 + var(--ghp) * .3)}
+#gate .tagline,#gate .gate-copy{opacity:calc(1 - var(--ghp) * .95)}
+html.gh-on .hud{opacity:calc(1 - var(--ghp) * .95);transition:opacity .2s}
+.hud{transition:opacity .4s}
+#gate::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:#fff;opacity:var(--ghw)}
+
+/* 完成：白光從光圈炸開鋪滿畫面，接著轉場到星圖 */
+.gh-burst{width:80px;height:80px;border-radius:50%;pointer-events:none;scale:0;
+  background:radial-gradient(circle,#fff 0 52%,rgba(255,255,255,.85) 62%,rgba(255,255,255,0) 72%)}
+html.gh-done .gh-burst{animation:ghBurst .7s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes ghBurst{0%{scale:1}100%{scale:70}}
+html.gh-done #gate::after{opacity:1;transition:opacity .5s ease-in}
+
+html[data-world="night"] .gh{color:#e4e3e6}
+html[data-world="night"] .gh::before{background:rgba(20,21,34,.75)}
+html[data-world="night"] .gh-ring .prg{stroke:#e4e3e6}
+html[data-world="night"] .gh-c{border-color:#e4e3e6}
+html[data-world="night"] .gh-lb::before{background:rgba(20,21,34,.75)}
+@media (max-width:760px){ .gh{width:150px;height:48px} .gh-idle{font-size:8.5px;letter-spacing:.26em} .gh-c{width:10px;height:10px} .gh-ring,.gh-head,.gh-lb{width:104px;height:104px;margin:-52px 0 0 -52px} .gh-lb b{font-size:11px} .gh-lb small{font-size:7.5px} .gh-head b{top:5px} }
+@media (prefers-reduced-motion:reduce){ .gh-c{animation:none} html.gh-done .gh-burst{animation-duration:.01s} }
+/* 首頁大 Logo 已移除，標題只留給螢幕閱讀器 */
+.sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

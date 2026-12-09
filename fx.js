@@ -13,12 +13,16 @@ const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(ST)); }catch(e){} 
 const REALMS={underground:['u1','u2','u3','u4'],translation:['t1','t2','t3','t4'],symbiosis:['s1','s2','s3','s4'],beyond:['b1','b2','b3','b4']};
 const RNAME={underground:'地下留痕',translation:'身體轉譯',symbiosis:'回歸共生',beyond:'異域續存'};
 const CNAME=['未來訊號','歷史追溯','時代變遷','未來辨識'];
+const UGNAME=['歷史追溯','時代變遷','未來辨識','帶走祝福'];   // 地下留痕改成：讀墓型 → 時代變遷 → 蓋墓 → 串珠
+const cname=(r,i)=>(r==='underground'?UGNAME:CNAME)[i];
+const OPEN=new Set(['underground']);
 /* 每關任務：[事件類型, 需要幾個（0＝依頁面數量）, 說明] */
 const Q={
-  u1:[['scan',1,'深度掃描樣本'],['ask',1,'按住提問，收進問題簿']],
-  u2:[['reel',4,'點完土葬四個步驟'],['relic',3,'鑑定 3 件遺物'],['xray',1,'用 X 光透視墓室']],
-  u3:[['pin',5,'點開墓體 5 個光點'],['relic',3,'鑑定 3 件材料'],['chip',0,'點亮 {n} 個時代壓力'],['ask',1,'按住提問，收進問題簿']],
-  u4:[['move',1,'讓保存艙避開一次淹水'],['card',0,'解碼 {n} 張機制卡'],['chain',1,'完成反向解讀']],
+  // 地下留痕：每章只有一個任務（＝這章的互動）；提問可做可不做
+  u1:[['type',3,'讀 3 種墓型']],
+  u2:[['era',1,'把年代拉到今天']],
+  u3:[['tomb',1,'蓋好一座墓']],
+  u4:[['charm',1,'印出你的收據']],
   t1:[['scan',1,'讀取殼上的線'],['ask',1,'按住提問，收進問題簿']],
   t2:[['mode',3,'試過火、水、天三種轉化']],
   t3:[['card',0,'解碼 {n} 張變遷卡']],
@@ -41,6 +45,7 @@ const need=(c,t,n)=>{ if(n) return n; const ch=document.getElementById(c);
 /* ---------- 章節包裝：任務列、封印 ---------- */
 function setupChap(c){
   const ch=document.getElementById(c); if(!ch) return;
+  if(OPEN.has(realmOf(c))){ if(ST.clear[c]) markNav(c); return; }   // 自由閱讀的島：不加任務列、封印
   const head=$('.chap-h',ch); const body=document.createElement('div'); body.className='chap-body';
   [...ch.children].filter(e=>e!==head).forEach(e=>body.appendChild(e));
   const stage=document.createElement('div'); stage.className='chap-stage'; stage.appendChild(body);
@@ -56,7 +61,8 @@ function setupChap(c){
   head.after(bar); bar.after(stage);
   $('[data-goprev]',seal).onclick=()=>{ const p=document.getElementById(REALMS[r][i-1]); p&&p.scrollIntoView({behavior:RM?'auto':'smooth'}); };
   $('[data-unseal]',seal).onclick=()=>unlock(c,true);
-  if(i>0 && !ST.clear[REALMS[r][i-1]] && !ST.clear[c]) ch.classList.add('locked');
+  // 不上封印的島：章節可以自由閱讀，不用照順序
+  if(i>0 && !OPEN.has(r) && !ST.clear[REALMS[r][i-1]] && !ST.clear[c]) ch.classList.add('locked');
   if(ST.clear[c]) ch.classList.add('cleared');
 }
 function renderBar(c){
@@ -84,11 +90,17 @@ function clear(c){
   if(nx) unlock(nx);
   const all=REALMS[r].every(k=>ST.clear[k]);
   if(all) document.dispatchEvent(new CustomEvent('gb-stamp',{detail:r}));
-  celebrate(i, nx?`第 ${i+2} 關「${CNAME[i+1]}」已解封`:(all?`四關全數通過・獲得「${RNAME[r]}」印記`:'這座島的最後一關'), nx?()=>document.getElementById(nx).scrollIntoView({behavior:RM?'auto':'smooth'}):()=>{location.hash='atlas';}, nx?'前往下一關 ↓':'回到星圖');
+  celebrate(i, nx?(OPEN.has(r)?`下一章：「${CNAME[i+1]}」`:`第 ${i+2} 關「${CNAME[i+1]}」已解封`):(all?`四關全數通過・獲得「${RNAME[r]}」印記`:'這座島的最後一關'), nx?()=>document.getElementById(nx).scrollIntoView({behavior:RM?'auto':'smooth'}):()=>{location.hash='atlas';}, nx?'前往下一關 ↓':'回到「境」');
   renderArchiveFx();
 }
+/* 自由閱讀的島：做完這章的互動就默默記下；四章都做完只跳一個小提示並蓋印記，不出現 CLEAR 畫面 */
+function markNav(c){ const a=$(`[data-chapnav] a[data-to="${c}"]`); a&&a.classList.add('ok'); }
+function quietClear(c){ if(ST.clear[c]) return; ST.clear[c]=Date.now(); save(); markNav(c);
+  const r=realmOf(c); if(REALMS[r].every(k=>ST.clear[k])) document.dispatchEvent(new CustomEvent('gb-stamp',{detail:r})); renderArchiveFx(); }
 document.addEventListener('gb',e=>{ const {t,chap,key}=e.detail||{}; if(!chap||!Q[chap]||!PROG[chap][t]) return;
-  PROG[chap][t].add(String(key??'1')); if(renderBar(chap)) clear(chap); });
+  PROG[chap][t].add(String(key??'1'));
+  if(OPEN.has(realmOf(chap))){ if(Q[chap].every(([tt,n])=>PROG[chap][tt].size>=need(chap,tt,n))) quietClear(chap); return; }
+  if(renderBar(chap)) clear(chap); });
 
 /* ---------- 通關演出 ---------- */
 const fxc=document.createElement('canvas'); fxc.className='fx-canvas'; fxc.setAttribute('aria-hidden','true'); document.body.appendChild(fxc);
@@ -101,7 +113,7 @@ function celebrate(i,sub,act,label){
   const ov=document.createElement('div'); ov.className='lvclear'; ov.setAttribute('role','status');
   ov.innerHTML=`<div class="lc-in"><p class="mono">LEVEL 0${i+1} · ${CNAME[i]}</p><b>CLEAR</b><span class="serif">${sub}</span><button class="btn">${label}</button></div>`;
   document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));
-  const W=innerWidth,H=innerHeight; for(let k=0;k<6;k++) setTimeout(()=>burst(W*(.2+Math.random()*.6),H*(.3+Math.random()*.4),40,7),k*140);
+  // 通關時的彩色慶祝粒子已移除
   chime();
   const close=()=>{ ov.classList.remove('on'); setTimeout(()=>ov.remove(),500); };
   $('button',ov).onclick=e=>{ e.stopPropagation(); close(); setTimeout(act,250); };
@@ -113,14 +125,11 @@ function toast(t){ const d=document.createElement('div'); d.className='fx-toast 
 
 /* ---------- 游標光與點擊粒子 ---------- */
 let mx=-99,my=-99;
-addEventListener('pointermove',e=>{ mx=e.clientX; my=e.clientY; if(FINE&&!RM) trail.push({x:mx,y:my,l:1}); if(trail.length>26) trail.shift(); },{passive:true});
-addEventListener('pointerdown',e=>{ if(e.target.closest('button,a,.chip,canvas,.relic,.card.code,input')) burst(e.clientX,e.clientY,14,3.2); },{passive:true});
+// 游標後面的紫色光球軌跡與光暈已移除（只保留點擊與通關的粒子）
+// 點擊時噴出的彩色小圓點已移除
 (function loop(){
   const d=devicePixelRatio; fx.setTransform(d,0,0,d,0,0); fx.clearRect(0,0,innerWidth,innerHeight);
   if(!RM){
-    const [r,g,b]=accRGB();
-    if(FINE&&trail.length){ trail.forEach((p,i)=>{ p.l*=.9; const k=i/trail.length; fx.fillStyle=`rgba(${r},${g},${b},${p.l*k*.35})`; fx.beginPath(); fx.arc(p.x,p.y,2+k*7,0,TAU); fx.fill(); });
-      const gr=fx.createRadialGradient(mx,my,0,mx,my,60); gr.addColorStop(0,`rgba(${r},${g},${b},.22)`); gr.addColorStop(1,`rgba(${r},${g},${b},0)`); fx.fillStyle=gr; fx.beginPath(); fx.arc(mx,my,60,0,TAU); fx.fill(); }
     PARTS=PARTS.filter(p=>p.l>0); PARTS.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.06; p.vx*=.985; p.l-=p.d; fx.globalAlpha=Math.max(0,p.l); fx.fillStyle=p.c; fx.beginPath(); fx.arc(p.x,p.y,p.r,0,TAU); fx.fill(); }); fx.globalAlpha=1;
   }
   requestAnimationFrame(loop);
@@ -151,13 +160,12 @@ function setupChips(){
   });
 }
 function setupAsks(){
-  $$('.realm .chap .ask').forEach(ask=>{
+  $$('.realm .chap .ask').filter(a=>!OPEN.has(a.closest('.realm').id)).forEach(ask=>{
     const text=ask.textContent.trim(); const b=document.createElement('button'); b.className='hold';
     b.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="bg"/><circle cx="20" cy="20" r="16" class="fg"/></svg><span>按住，收下這個問題</span>`; ask.appendChild(b);
     const ch=ask.closest('.chap'); let t0=0, raf=0;
     const keep=()=>{ ask.classList.add('kept'); $('span',b).textContent='已收進問題簿'; b.disabled=true;
       if(!ST.asks.some(a=>a.q===text)){ ST.asks.push({q:text,c:ch.id}); save(); renderArchiveFx(); }
-      const r=b.getBoundingClientRect(); burst(r.left+20,r.top+r.height/2,36,5);
       document.dispatchEvent(new CustomEvent('gb',{detail:{t:'ask',chap:ch.id}})); };
     const tick=()=>{ const p=Math.min(1,(performance.now()-t0)/1300); b.style.setProperty('--p',p); if(p>=1){ keep(); return; } raf=requestAnimationFrame(tick); };
     const stop=()=>{ cancelAnimationFrame(raf); if(!ask.classList.contains('kept')) b.style.setProperty('--p',0); };
@@ -170,9 +178,9 @@ function setupAsks(){
 }
 /* 每座島的英雄區：四關地圖 */
 function setupMaps(){
-  Object.keys(REALMS).forEach(r=>{ const host=$(`#${r} .realm-hero > div`); if(!host) return;
+  Object.keys(REALMS).filter(r=>!OPEN.has(r)).forEach(r=>{ const host=$(`#${r} .realm-hero > div`); if(!host) return;
     const m=document.createElement('div'); m.className='lv-map';
-    m.innerHTML=`<p class="mono lv-count"></p><div>${REALMS[r].map((c,i)=>`<button data-c="${c}"><i>0${i+1}</i><span>${CNAME[i]}</span></button>`).join('<em></em>')}</div>`;
+    m.innerHTML=`<p class="mono lv-count"></p><div>${REALMS[r].map((c,i)=>`<button data-c="${c}"><i>0${i+1}</i><span>${cname(r,i)}</span></button>`).join('<em></em>')}</div>`;
     host.appendChild(m); $$('button',m).forEach(b=>b.onclick=()=>document.getElementById(b.dataset.c).scrollIntoView({behavior:RM?'auto':'smooth'}));
   });
 }
@@ -210,9 +218,9 @@ function renderArchiveFx(){
   if(!box){ box=document.createElement('div'); box.id='levels'; rec.after(box); }
   const total=Object.keys(Q).filter(c=>ST.clear[c]).length;
   box.innerHTML=`<h3 class="sec-t">通關紀錄 <span class="mono dim">${total} / 16</span></h3>
-    <div class="lvgrid">${Object.keys(REALMS).map(r=>`<div class="lvrow" style="--c:${({underground:'#ff9fd8',translation:'#9fd4ff',symbiosis:'#9ff0c2',beyond:'#8ea0ff'})[r]}"><b class="serif">${RNAME[r]}</b>${REALMS[r].map((c,i)=>`<button data-c="${c}" data-r="${r}" class="${ST.clear[c]?'ok':''}"><i>0${i+1}</i><span>${CNAME[i]}</span></button>`).join('')}</div>`).join('')}</div>
+    <div class="lvgrid">${Object.keys(REALMS).map(r=>`<div class="lvrow" style="--c:${({underground:'#ff9fd8',translation:'#9fd4ff',symbiosis:'#9ff0c2',beyond:'#8ea0ff'})[r]}"><b class="serif">${RNAME[r]}</b>${REALMS[r].map((c,i)=>`<button data-c="${c}" data-r="${r}" class="${ST.clear[c]?'ok':''}"><i>0${i+1}</i><span>${cname(r,i)}</span></button>`).join('')}</div>`).join('')}</div>
     <h3 class="sec-t">問題簿 <span class="mono dim">${ST.asks.length} 題</span></h3>
-    ${ST.asks.length?`<ol class="qbook">${ST.asks.map(a=>`<li class="glass"><span class="mono">${RNAME[realmOf(a.c)]} · ${CNAME[idxOf(a.c)]}</span><p class="serif"></p></li>`).join('')}</ol>`:'<p class="dim">在各關的提問上按住，問題就會收進這裡。</p>'}
+    ${ST.asks.length?`<ol class="qbook">${ST.asks.map(a=>`<li class="glass"><span class="mono">${RNAME[realmOf(a.c)]} · ${cname(realmOf(a.c),idxOf(a.c))}</span><p class="serif"></p></li>`).join('')}</ol>`:'<p class="dim">在各關的提問上按住，問題就會收進這裡。</p>'}
     <div class="row" style="margin-top:20px"><button class="btn ghost" id="lvReset">重置關卡紀錄</button></div>`;
   $$('.qbook p',box).forEach((p,i)=>p.textContent=ST.asks[i].q);
   $$('.lvgrid button',box).forEach(b=>b.onclick=()=>{ location.hash=b.dataset.r; setTimeout(()=>document.getElementById(b.dataset.c).scrollIntoView({behavior:RM?'auto':'smooth'}),RM?50:900); });

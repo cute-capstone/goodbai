@@ -1,0 +1,35 @@
+/* 地下留痕：往下滑＝往地下挖。地表線以下是一層層土，中間是開挖的探坑，左側有深度尺 */
+#underground{position:relative;isolation:isolate}
+#underground>.wrap{position:relative;z-index:2}
+.ug-earth{position:absolute;left:0;right:0;bottom:0;z-index:0;pointer-events:none;overflow:hidden}
+.ug-earth svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* 探坑：中間比較亮的開挖面，兩側留下土層剖面 */
+.ug-earth .pit{position:absolute;top:0;bottom:0;left:50%;width:min(1200px,calc(100% - 28px));transform:translateX(-50%);background:#fff;border-left:1px solid #2b2b2d;border-right:1px solid #2b2b2d}
+/* 地表線 */
+.ug-gl{position:absolute;left:0;right:0;top:0;height:1px;background:rgba(113,112,113,.55)}
+.ug-gl span{position:absolute;top:-22px;left:max(16px,env(safe-area-inset-left,0px));font-family:var(--f-unify,"Space Mono",monospace);font-size:9.5px;letter-spacing:.26em;color:#6f6f71}
+.ug-gl span+span{left:auto;right:max(16px,env(safe-area-inset-right,0px))}
+/* 土層名稱（貼在探坑邊） */
+.ug-layer-tag{position:absolute;background:rgba(255,255,255,.75);padding-bottom:6px;right:max(10px,calc(50% - 640px));font-family:var(--f-unify,"Space Mono",monospace);font-size:9px;letter-spacing:.24em;color:#6f6f71;writing-mode:vertical-rl;padding-top:10px;border-top:1px solid rgba(60,60,62,.5)}
+@media (max-width:1320px){.ug-layer-tag{display:none}}
+
+/* 深度尺 */
+.ug-gauge{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:50%;z-index:30;transform:translate(-8px,-50%);opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;
+  font-family:var(--f-unify,"Space Mono",monospace);color:#2f2f31;display:grid;padding:12px 12px 12px 10px;border-radius:12px;background:rgba(255,255,255,.82);backdrop-filter:blur(6px);box-shadow:0 0 0 1px rgba(0,0,0,.08);grid-template-columns:auto auto;gap:0 10px;align-items:center}
+.ug-gauge.on{opacity:1;transform:translate(0,-50%)}
+.ug-gauge .rule{grid-row:1/3;width:10px;height:min(42vh,320px);position:relative;
+  background:repeating-linear-gradient(180deg,rgba(40,40,42,.5) 0 1px,transparent 1px 8px) left/5px 100% no-repeat,repeating-linear-gradient(180deg,rgba(40,40,42,.8) 0 1px,transparent 1px 40px) left/10px 100% no-repeat}
+.ug-gauge .rule i{position:absolute;left:-3px;width:16px;height:2px;background:#111;top:calc(var(--p,0)*100%);transition:top .15s linear}
+.ug-gauge b{font-size:15px;font-weight:700;letter-spacing:.04em;align-self:end;font-variant-numeric:tabular-nums}
+.ug-gauge small{font-size:9px;letter-spacing:.22em;align-self:start;line-height:1.6;max-width:7em}
+@media (max-width:760px){.ug-gauge .rule{height:28vh}.ug-gauge b{font-size:12px}.ug-gauge small{display:none}}
+
+/* 往下挖時掉下來的土屑 */
+#ugDust{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#ugDust{display:none}}
+.ug-earth.dig svg{animation:ugDig .9s cubic-bezier(.2,.8,.2,1)}
+.ug-earth.up svg{animation:ugUp .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes ugDig{from{transform:translateY(140px);filter:brightness(.88)}to{transform:none;filter:none}}
+@keyframes ugUp{from{transform:translateY(-140px);filter:brightness(1.08)}to{transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.ug-earth.dig svg,.ug-earth.up svg{animation:none}}
+.ug-gl span{display:none}
